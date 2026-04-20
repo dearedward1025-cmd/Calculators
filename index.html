@@ -24,7 +24,7 @@
         .input-field:focus { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2); }
         .input-unit { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: #64748b; pointer-events: none; font-weight: 500; }
         .card { background-color: white; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1.25rem; margin-bottom: 1.25rem; border: 1px solid #e2e8f0; }
-        .card-title { font-size: 1.125rem; font-weight: 700; color: #1e3a8a; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.5rem; }
+        
         .result-box { margin-top: 1rem; padding: 0.75rem; background-color: #f0f9ff; border-left: 4px solid #0284c7; border-radius: 0.25rem; }
         .result-value { font-size: 1.25rem; font-weight: 700; color: #0369a1; }
         .result-desc { font-size: 0.875rem; color: #0f172a; margin-top: 0.25rem; }
@@ -33,6 +33,15 @@
         .gn-card { border-left-width: 4px; transition: all 0.3s ease; }
         .gn-badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-left: auto; }
         .highlight-dose { color: #0369a1; font-weight: 600; background-color: #e0f2fe; padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-size: 0.8rem; }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
     </style>
 </head>
 <body>
@@ -41,7 +50,72 @@
     <script type="text/babel">
         const { useState, useEffect } = React;
 
-        // --- Reusable Components ---
+        // --- Layout & Reusable Components ---
+        
+        // 主分類折疊面板 (Level 1 Accordion)
+        const MainAccordion = ({ title, icon, iconColor, children, defaultOpen = false }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+
+            useEffect(() => {
+                lucide.createIcons();
+            });
+
+            return (
+                <div className="mb-6 rounded-xl border border-slate-300 bg-white shadow-md overflow-hidden">
+                    <div 
+                        className="bg-slate-100 px-5 py-4 flex justify-between items-center cursor-pointer hover:bg-slate-200 transition-colors"
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide={icon} className={`w-6 h-6 ${iconColor}`}></i>
+                            {title}
+                        </h2>
+                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white shadow-sm border border-slate-200">
+                            <i data-lucide={isOpen ? "chevron-up" : "chevron-down"} className="w-5 h-5 text-slate-600 transition-transform"></i>
+                        </div>
+                    </div>
+                    {isOpen && (
+                        <div className="p-4 md:p-6 bg-slate-50 border-t border-slate-300 animate-fade-in space-y-2">
+                            {children}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // 次分類/計算機折疊卡片 (Level 2 Accordion)
+        const CollapsibleCard = ({ title, icon, iconColor, rightAddon, children, defaultOpen = false, themeColor = "border-slate-300" }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+
+            useEffect(() => {
+                lucide.createIcons();
+            });
+
+            return (
+                <div className={`card gn-card ${themeColor} !mb-3 shadow-sm hover:shadow transition-all overflow-hidden bg-white`}>
+                    <div 
+                        className="flex items-center justify-between cursor-pointer select-none py-1 -mx-1 px-1 rounded hover:bg-slate-50"
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <h3 className="text-lg font-bold text-slate-800 flex items-center">
+                            <i data-lucide={icon} className={`w-5 h-5 mr-2 ${iconColor}`}></i>
+                            {title}
+                        </h3>
+                        <div className="flex items-center">
+                            {rightAddon}
+                            <i data-lucide={isOpen ? "chevron-up" : "chevron-down"} className="w-5 h-5 text-slate-400 ml-3 transition-transform"></i>
+                        </div>
+                    </div>
+                    
+                    {isOpen && (
+                        <div className="mt-4 pt-4 border-t border-slate-200 animate-fade-in">
+                            {children}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
         const InputNumber = ({ label, unit, value, onChange, placeholder = "" }) => (
             <div className="input-group">
                 <label className="input-label">{label}</label>
@@ -100,7 +174,7 @@
             </div>
         );
 
-        // --- Calculators for Tab 1 (Renal & Endocrine) ---
+        // --- Calculators for Section 1 (Renal / Electrolytes) ---
         const FeNaCalc = () => {
             const [sNa, setSNa] = useState('');
             const [uNa, setUNa] = useState('');
@@ -112,8 +186,7 @@
                 : null;
 
             return (
-                <div className="card">
-                    <h2 className="card-title"><i data-lucide="droplet"></i> FeNa 鈉排泄分率</h2>
+                <CollapsibleCard title="FeNa 鈉排泄分率" icon="droplet" iconColor="text-blue-500" themeColor="border-blue-400">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <h3 className="text-sm font-bold text-sky-700 mb-2">血清 (Serum)</h3>
@@ -132,7 +205,7 @@
                             references={["< 1%: 腎前性 (Prerenal)", "> 2%: 急性腎小管壞死 (ATN)", "*若使用利尿劑則準確度下降"]}
                         />
                     </div>
-                </div>
+                </CollapsibleCard>
             );
         };
 
@@ -174,8 +247,7 @@
             }
 
             return (
-                <div className="card">
-                    <h2 className="card-title"><i data-lucide="activity"></i> FeK 與 TTKG 鉀離子綜合評估</h2>
+                <CollapsibleCard title="FeK 與 TTKG 鉀離子綜合評估" icon="activity" iconColor="text-blue-600" themeColor="border-blue-500">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <InputNumber label="血清鉀 (K)" unit="mEq/L" value={sK} onChange={setSK} />
                         <InputNumber label="血清肌酸酐 (Cr)" unit="mg/dL" value={sCr} onChange={setSCr} />
@@ -216,7 +288,7 @@
                             💡 綜合判定：{interpretation}
                         </div>
                     )}
-                </div>
+                </CollapsibleCard>
             );
         };
 
@@ -241,16 +313,14 @@
                 else desc = "介於 1% ~ 2% 之間，需結合臨床判斷";
             }
 
+            const rightBadge = uCaCr_mg !== null ? (
+                <span className="text-blue-800 font-bold bg-blue-50 px-3 py-1 rounded-full text-sm shadow-sm border border-blue-200">
+                    尿 Ca/Cr: {uCaCr_mg} <span className="text-xs">mg/mg</span>
+                </span>
+            ) : null;
+
             return (
-                <div className="card">
-                    <h2 className="card-title justify-between">
-                        <span className="flex items-center gap-2"><i data-lucide="bone"></i> FeCa 與 U Ca/Cr</span>
-                        {uCaCr_mg !== null && (
-                            <span className="text-blue-800 font-bold bg-blue-50 px-3 py-1 rounded-full text-sm shadow-sm border border-blue-200">
-                                尿 Ca/Cr: {uCaCr_mg} <span className="text-xs">mg/mg</span>
-                            </span>
-                        )}
-                    </h2>
+                <CollapsibleCard title="FeCa 與 U Ca/Cr" icon="bone" iconColor="text-teal-600" themeColor="border-teal-500" rightAddon={rightBadge}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <InputNumber label="血清鈣 (Ca)" unit="mmol/L" value={sCa} onChange={setSCa} />
                         <InputNumber label="尿液鈣 (Ca)" unit="mmol/L" value={uCa} onChange={setUCa} />
@@ -275,7 +345,7 @@
                             ]}
                         />
                     </div>
-                </div>
+                </CollapsibleCard>
             );
         };
 
@@ -288,8 +358,7 @@
                 : null;
 
             return (
-                <div className="card">
-                    <h2 className="card-title"><i data-lucide="test-tube"></i> ARR 醛固酮腎素比值</h2>
+                <CollapsibleCard title="ARR 醛固酮腎素比值" icon="test-tube" iconColor="text-purple-600" themeColor="border-purple-500">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <InputNumber label="Aldosterone (醛固酮)" unit="pg/mL" value={aldo} onChange={setAldo} />
                         <InputNumber label="Renin Activity (腎素活性, PRA)" unit="ng/mL/h" value={renin} onChange={setRenin} />
@@ -304,11 +373,11 @@
                             "注意: 單位換算 1 ng/dL = 10 pg/mL。此計算機使用 pg/mL 計算。"
                         ]}
                     />
-                </div>
+                </CollapsibleCard>
             );
         };
 
-        // --- Calculators for Tab 2 (Acid-Base & Gaps) ---
+        // --- Calculators for Section 2 (Acid-Base & Gaps) ---
         const SerumGapsCalc = () => {
             const [na, setNa] = useState('');
             const [cl, setCl] = useState('');
@@ -316,33 +385,39 @@
             const [glu, setGlu] = useState('');
             const [bun, setBun] = useState('');
             const [measOsm, setMeasOsm] = useState('');
+            const [alb, setAlb] = useState('');
 
             const ag = (na && cl && hco3) ? (parseFloat(na) - (parseFloat(cl) + parseFloat(hco3))).toFixed(1) : null;
+            const corrAg = (ag !== null && alb) ? (parseFloat(ag) + 2.5 * (4.0 - parseFloat(alb))).toFixed(1) : null;
             const calcOsm = (na && glu && bun) ? (2 * parseFloat(na) + parseFloat(glu) / 18 + parseFloat(bun) / 2.8).toFixed(1) : null;
             const osmGap = (measOsm && calcOsm) ? (parseFloat(measOsm) - parseFloat(calcOsm)).toFixed(1) : null;
 
             return (
-                <div className="card">
-                    <h2 className="card-title"><i data-lucide="flask-conical"></i> 血清間隙 (Serum Gaps)</h2>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <CollapsibleCard title="血清間隙 (Serum Gaps)" icon="flask-conical" iconColor="text-cyan-600" themeColor="border-cyan-500">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <InputNumber label="血清鈉 (Na)" unit="mEq/L" value={na} onChange={setNa} />
                         <InputNumber label="血清氯 (Cl)" unit="mEq/L" value={cl} onChange={setCl} />
                         <InputNumber label="重碳酸鹽 (HCO3)" unit="mEq/L" value={hco3} onChange={setHco3} />
+                        <InputNumber label="白蛋白 (Albumin)" unit="g/dL" value={alb} onChange={setAlb} />
                         <InputNumber label="血糖 (Glucose)" unit="mg/dL" value={glu} onChange={setGlu} />
                         <InputNumber label="尿素氮 (BUN)" unit="mg/dL" value={bun} onChange={setBun} />
                         <InputNumber label="實測滲透壓" unit="mOsm/kg" value={measOsm} onChange={setMeasOsm} />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                         <ResultView 
-                            value={ag} unit="mEq/L" description="Serum Anion Gap"
-                            references={["正常範圍 (無鉀): 8 - 12 mEq/L", "> 12 提示高陰離子間隙代謝性酸中毒 (HAGMA)"]}
+                            value={ag} unit="mEq/L" description={corrAg ? `Serum AG (校正後: ${corrAg})` : "Serum Anion Gap"}
+                            references={[
+                                "正常範圍 (無鉀): 8 - 12 mEq/L", 
+                                "> 12 提示高陰離子間隙代謝性酸中毒 (HAGMA)",
+                                "校正公式: Corrected AG = Observed AG + 2.5 x (4.0 - Albumin)"
+                            ]}
                         />
                         <ResultView 
                             value={osmGap} unit="mOsm/kg" description={`Osmolar Gap (計算滲透壓: ${calcOsm || '---'})`}
                             references={["正常範圍: < 10 mOsm/kg", "> 10 提示存在未測定的滲透壓物質 (如酒精、甲醇、乙二醇)"]}
                         />
                     </div>
-                </div>
+                </CollapsibleCard>
             );
         };
 
@@ -373,7 +448,7 @@
                         } else if (uphVal < 5.5 && skVal >= 5.0) {
                             rtaMsg += " ➔ 判定為：Type 4 RTA (特徵：Urine pH < 5.5，伴隨高血鉀)";
                         } else if (uphVal < 5.5 && skVal < 5.0) {
-                             rtaMsg += " ➔ 判定為：Type 2 (近端) RTA (特徵：Urine pH < 5.5，無高血鉀。註：須在非重碳酸鹽大量流失的穩定狀態下)";
+                             rtaMsg += " ➔ 判定為：Type 2 (近端) RTA (特徵：Urine pH < 5.5，無高血鉀。註：須在非重碳酸鹽大量流送的穩定狀態下)";
                         } else {
                              rtaMsg += " ➔ 判定：表現不典型，請綜合臨床狀況評估。";
                         }
@@ -388,8 +463,7 @@
             }
 
             return (
-                <div className="card border-l-4 border-blue-600">
-                    <h2 className="card-title"><i data-lucide="filter"></i> 尿液間隙與 RTA 評估 (Urine Gaps & RTA)</h2>
+                <CollapsibleCard title="尿液間隙與 RTA 評估 (Urine Gaps & RTA)" icon="filter" iconColor="text-indigo-600" themeColor="border-indigo-500">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <InputNumber label="尿液鈉 (Na)" unit="mEq/L" value={uNa} onChange={setUNa} />
                         <InputNumber label="尿液鉀 (K)" unit="mEq/L" value={uK} onChange={setUK} />
@@ -405,7 +479,7 @@
                         <ResultView 
                             value={uag} unit="mEq/L" description="Urine Anion Gap (UAG)"
                             references={[
-                                "公式: UAG = 尿鈉(Na) + 尿鉀(K) - 尿氯(Cl)",
+                                "公式: UAG = 尿鈉(Na) + 2尿鉀(K) - 尿氯(Cl)",
                                 "正常情況或腸胃道鹼流失: UAG < 0", 
                                 "腎小管酸中毒 (RTA): UAG > 0",
                                 "Ref: Goldstein MB, et al. Am J Med Sci. 1986;292:198-202."
@@ -435,7 +509,7 @@
                             </div>
                         </div>
                     )}
-                </div>
+                </CollapsibleCard>
             );
         };
 
@@ -493,8 +567,7 @@
             const result = analyzeABG();
 
             return (
-                <div className="card">
-                    <h2 className="card-title"><i data-lucide="wind"></i> 動脈血氣體分析 (ABG)</h2>
+                <CollapsibleCard title="動脈血氣體分析 (ABG)" icon="wind" iconColor="text-sky-500" themeColor="border-sky-400">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <InputNumber label="pH" unit="" value={ph} onChange={setPh} />
                         <InputNumber label="PaCO2" unit="mmHg" value={pco2} onChange={setPco2} />
@@ -518,11 +591,11 @@
                         <div>• 呼吸性鹼中毒: 急性代償 ΔHCO3 = 2 × (ΔPaCO2/10)；慢性代償 ΔHCO3 = 4.5 × (ΔPaCO2/10)</div>
                         <div>(Ref: Adrogué HJ, Madias NE. Management of life-threatening acid-base disorders. N Engl J Med. 1998;338:26-34.)</div>
                     </div>
-                </div>
+                </CollapsibleCard>
             );
         };
 
-        // --- Calculators for Tab 3 (Risk Assessment) ---
+        // --- Calculators for Section 3 (Risk Assessment) ---
         const PREVENTCalc = () => {
             const [age, setAge] = useState('');
             const [sex, setSex] = useState('male');
@@ -556,8 +629,7 @@
             const risk = calculateRisk();
 
             return (
-                <div className="card">
-                    <h2 className="card-title"><i data-lucide="heart-pulse"></i> AHA PREVENT™ 評估 (10年心血管風險)</h2>
+                <CollapsibleCard title="AHA PREVENT™ 評估 (10年心血管風險)" icon="heart-pulse" iconColor="text-rose-500" themeColor="border-rose-400">
                     <p className="text-sm text-slate-500 mb-4 font-medium">
                         *AHA PREVENT™ (Predicting Risk of cardiovascular disease EVENTs) 評估工具主要適用於<strong className="text-blue-700">「初級預防 (Primary Prevention)」</strong>，用於無已知心血管疾病史或心臟衰竭之患者。
                     </p>
@@ -580,7 +652,7 @@
                             references={["包含 CKD 因子 (eGFR & UACR) 之評估結果", "(Ref: American Heart Association PREVENT™ Risk Calculator)"]}
                         />
                     </div>
-                </div>
+                </CollapsibleCard>
             );
         };
 
@@ -630,8 +702,7 @@
             ];
 
             return (
-                <div className="card">
-                    <h2 className="card-title"><i data-lucide="bar-chart-2"></i> SCORE2-Diabetes 評估</h2>
+                <CollapsibleCard title="SCORE2-Diabetes 評估" icon="bar-chart-2" iconColor="text-emerald-500" themeColor="border-emerald-400">
                     <p className="text-sm text-slate-500 mb-4 font-medium">*適用於 40-69 歲且患有第 2 型糖尿病的患者</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <InputNumber label="糖化血色素 HbA1c" unit="%" value={hba1c} onChange={setHba1c} placeholder="7.0" />
@@ -654,7 +725,7 @@
                             references={["根據 ESC 臨床指引，結合糖尿病變數進行心血管風險預測"]}
                         />
                     </div>
-                </div>
+                </CollapsibleCard>
             );
         };
 
@@ -687,8 +758,7 @@
             const { risk2, risk5 } = calculateRisk();
 
             return (
-                <div className="card border-t-4 border-indigo-600">
-                    <h2 className="card-title"><i data-lucide="trending-down"></i> KFRE 4項變數風險方程 (腎衰竭風險)</h2>
+                <CollapsibleCard title="KFRE 4項變數風險方程 (腎衰竭風險)" icon="trending-down" iconColor="text-amber-600" themeColor="border-amber-500">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <InputNumber label="年齡" unit="歲" value={age} onChange={setAge} placeholder="60" />
                         <InputSelect label="性別" value={sex} onChange={setSex} options={[{value: 'male', label: '男性'}, {value: 'female', label: '女性'}]} />
@@ -704,42 +774,163 @@
                             value={risk5} unit="%" description="5年 腎衰竭風險"
                         />
                     </div>
+                </CollapsibleCard>
+            );
+        };
+
+        // --- Section 4 (GN Guidelines Viewer) ---
+
+        // GN Dosage Calculator Component
+        const GNDosageCalc = () => {
+            const [weight, setWeight] = useState('');
+            const [height, setHeight] = useState('');
+
+            const calculate = () => {
+                if (!weight || parseFloat(weight) <= 0) return null;
+                const w = parseFloat(weight);
+                const h = parseFloat(height) || 0;
+                
+                // BSA Formula (Mosteller): sqrt( (h*w)/3600 )
+                const bsa = h > 0 ? Math.sqrt((h * w) / 3600) : null;
+                
+                return {
+                    bsa: bsa ? bsa.toFixed(2) : "---",
+                    predLow: (w * 0.5).toFixed(1),
+                    predHigh: (w * 1.0).toFixed(1),
+                    tacLow: (w * 0.05).toFixed(2),
+                    tacHigh: (w * 0.1).toFixed(2),
+                    tacBIDLow: (w * 0.05 / 2).toFixed(2),
+                    tacBIDHigh: (w * 0.1 / 2).toFixed(2),
+                    csaLow: (w * 3).toFixed(1),
+                    csaHigh: (w * 5).toFixed(1),
+                    csaBIDLow: (w * 3 / 2).toFixed(1),
+                    csaBIDHigh: (w * 5 / 2).toFixed(1),
+                    cycOral: (w * 2).toFixed(1),
+                    cycIV: (w * 15).toFixed(0),
+                    rtx: bsa ? (bsa * 375).toFixed(0) : null
+                };
+            };
+
+            const res = calculate();
+
+            return (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 shadow-sm">
+                    <h3 className="text-blue-900 font-bold flex items-center gap-2 mb-3">
+                        <i data-lucide="calculator" className="w-5 h-5"></i>
+                        GN 藥物劑量與 Rituximab 計算機
+                    </h3>
+                    <div className="flex flex-wrap gap-4 mb-4">
+                        <div className="w-32">
+                            <InputNumber label="身高" unit="cm" value={height} onChange={setHeight} placeholder="170" />
+                        </div>
+                        <div className="w-32">
+                            <InputNumber label="體重" unit="kg" value={weight} onChange={setWeight} placeholder="60" />
+                        </div>
+                        {res && (
+                            <div className="flex items-end pb-3">
+                                <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded border border-blue-200">
+                                    BSA: {res.bsa} m² (Mosteller 公式)
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                    {res && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-3 animate-fade-in">
+                            {/* CNI Group: Tacrolimus */}
+                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
+                                <p className="text-[10px] font-bold text-slate-500 uppercase">CNI (Tacrolimus) | 0.05-0.1 mg/kg/d</p>
+                                <p className="text-sm font-semibold text-blue-800">全日：{res.tacLow}-{res.tacHigh} mg</p>
+                                <p className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block mt-1">➔ BID: {res.tacBIDLow}-{res.tacBIDHigh} mg</p>
+                            </div>
+                            {/* CNI Group: Cyclosporine */}
+                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
+                                <p className="text-[10px] font-bold text-slate-500 uppercase">CNI (Cyclosporine A) | 3-5 mg/kg/d</p>
+                                <p className="text-sm font-semibold text-blue-800">全日：{res.csaLow}-{res.csaHigh} mg</p>
+                                <p className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block mt-1">➔ BID: {res.csaBIDLow}-{res.csaBIDHigh} mg</p>
+                            </div>
+                            {/* Rituximab */}
+                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
+                                <p className="text-[10px] font-bold text-slate-500 uppercase">Rituximab (RTX) | 375 mg/m² x BSA</p>
+                                <p className="text-sm font-semibold text-rose-700">劑量：{res.rtx ? res.rtx + " mg" : "需輸入身高"}</p>
+                            </div>
+                            {/* Prednisolone */}
+                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
+                                <p className="text-[10px] font-bold text-slate-500 uppercase">Prednisolone | 0.5-1.0 mg/kg/d</p>
+                                <p className="text-sm font-semibold text-blue-800">全日：{res.predLow}-{res.predHigh} mg</p>
+                            </div>
+                            {/* Cyclophosphamide */}
+                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm lg:col-span-2">
+                                <p className="text-[10px] font-bold text-slate-500 uppercase">Cyclophosphamide (CYC)</p>
+                                <div className="flex flex-wrap gap-4 mt-1">
+                                    <div>
+                                        <p className="text-sm font-semibold text-indigo-800">口服：{res.cycOral} mg/day</p>
+                                        <p className="text-[9px] text-slate-400">公式：2.0 mg/kg/d | 用於 MN</p>
+                                    </div>
+                                    <div className="border-l pl-4">
+                                        <p className="text-sm font-semibold text-indigo-800">IV：{res.cycIV} mg (Pulse)</p>
+                                        <p className="text-[9px] text-slate-400">公式：15 mg/kg | 用於 LN/ANCA</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             );
         };
 
-        // --- New Tab 4 (GN Guidelines) ---
+        const CNIReferenceTable = () => (
+            <div className="mt-4 mb-6 bg-slate-50 border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+                <div className="bg-slate-200 px-4 py-2 text-xs font-bold text-slate-700 flex items-center gap-2">
+                    <i data-lucide="info" className="w-4 h-4"></i> CNI Trough Level (C0) 建議範圍參考 (KDIGO 2021-2025)
+                </div>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th className="px-4 py-2">疾病分類</th>
+                                <th className="px-4 py-2">Tacrolimus (ng/mL)</th>
+                                <th className="px-4 py-2">Cyclosporine A (ng/mL)</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 text-slate-700">
+                            <tr>
+                                <td className="px-4 py-2 font-medium">Membranous (MN)</td>
+                                <td className="px-4 py-2">3 – 8</td>
+                                <td className="px-4 py-2">125 – 175</td>
+                            </tr>
+                            <tr>
+                                <td className="px-4 py-2 font-medium">Lupus Nephritis (LN)</td>
+                                <td className="px-4 py-2">4 – 7</td>
+                                <td className="px-4 py-2">---</td>
+                            </tr>
+                            <tr>
+                                <td className="px-4 py-2 font-medium">MCD / FSGS</td>
+                                <td className="px-4 py-2">5 – 7</td>
+                                <td className="px-4 py-2">100 – 150</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        );
+
         const GNGuidelinesViewer = () => {
-            const [expandedState, setExpandedState] = useState({});
-
-            useEffect(() => {
-                // Re-initialize icons whenever expanded state changes to ensure chevrons render properly
-                lucide.createIcons();
-            }, [expandedState]);
-
-            const toggleExpand = (idx) => {
-                setExpandedState(prev => ({
-                    ...prev,
-                    [idx]: !prev[idx]
-                }));
-            };
-
             const guidelines = [
                 {
                     title: "IgA 腎病 (IgAN) & IgA 血管炎 (IgAV)",
                     year: "KDIGO 2025",
                     themeColor: "border-sky-500",
                     treatment: [
-                        <span key="1">最佳支持性療法 (Optimized Supportive Care, OSC)：所有患者應接受最大耐受劑量之 RAAS 阻斷劑、嚴格控制血壓，並強烈建議使用 <span className="highlight-dose">SGLT2 抑制劑</span>以降低心血管與腎臟進展風險。</span>,
-                        <span key="2">治療門檻更新：經過 90 天 OSC 後，若<span className="highlight-dose">蛋白尿仍持續 &gt; 0.5 g/d</span>，即代表患者具備高進展風險，應考慮加入新型療法或免疫抑制治療。</span>,
-                        <span key="3">系統性糖皮質素 (TESTING 降低劑量方案)：建議起始劑量為 <span className="highlight-dose">Methylprednisolone 0.4 mg/kg/day</span> (最大劑量不超過 32 mg/d) 或 <span className="highlight-dose">Prednisone equivalent</span>，逐漸減量，療程為 <span className="highlight-dose">6-9 個月</span>。強烈建議常規給予 PCP 預防用藥 (如 TMP-SMX)。</span>,
-                        <span key="4">腸道釋放型 Budesonide (TRF-budesonide / Nefecon)：<span className="highlight-dose">16 mg/day</span>，療程 <span className="highlight-dose">9 個月</span> (適用於有進展風險且 eGFR ≥ 30 的患者，副作用較全身性類固醇低)。</span>,
-                        <span key="5">新型非免疫抑制療法：Sparsentan (雙重內皮素/血管張力素受體拮抗劑) <span className="highlight-dose">400 mg/day</span>，可顯著降低蛋白尿。</span>
+                        <span key="1">最佳支持性療法 (OSC)：所有患者應接受最大耐受劑量 RAASi、嚴格血壓控制 (目標 SBP &lt; 120 mmHg)，並建議使用 <span className="highlight-dose">SGLT2 抑制劑</span> 以降低腎臟惡化風險。</span>,
+                        <span key="2">高風險判定：經過 90 天 OSC 後，若 <span className="highlight-dose">尿蛋白仍持續 &gt; 0.5 g/d</span>，代表具備高度進展風險，應考慮啟動免疫抑制治療。</span>,
+                        <span key="3">系統性糖皮質素 (TESTING 降低劑量方案)：建議起始劑量為 <span className="highlight-dose">口服 Prednisolone 0.5 mg/kg/day</span> (由 Methylprednisolone 0.4 換算)，逐漸減量，總療程 <span className="highlight-dose">6-9 個月</span>。須併用 PCP 預防藥物。</span>,
+                        <span key="4">腸道釋放型 Budesonide (Nefecon)：<span className="highlight-dose">16 mg/day</span> 療程 9 個月. 適用於有進展風險且 eGFR ≥ 30 的患者，副作用低於全身性類固醇。</span>,
+                        <span key="5">CNI 治療：在部分亞洲臨床實踐中，<span className="highlight-dose">Tacrolimus 起始 0.05 mg/kg/day</span> 可能考慮作為減少尿蛋白的輔助手段，但需監測腎毒性。</span>
                     ],
                     monitoring: [
-                        "蛋白尿控制目標：盡可能降低，建議絕對要降至 < 1 g/d，理想情況下 < 0.5 g/d 以改善長期預後。",
-                        "密切監測 eGFR 下降斜率 (Slope) 與血壓變化。",
-                        "若使用系統性類固醇，須監測骨質疏鬆、感染預防及代謝症候群等副作用。"
+                        <span key="m1">蛋白尿控制目標：盡可能降低至 &lt; 1 g/d，理想目標 &lt; 0.5 g/d。</span>,
+                        <span key="m2">密切監測 eGFR 下降斜率 (Slope)。</span>,
+                        <span key="m3">使用類固醇期間，須監測骨密度、感染風險及血糖。</span>
                     ]
                 },
                 {
@@ -747,15 +938,15 @@
                     year: "KDIGO 2024",
                     themeColor: "border-purple-500",
                     treatment: [
-                        <span key="1">基礎治療：所有 LN 患者除非有禁忌症，均應使用 <span className="highlight-dose">Hydroxychloroquine (HCQ) ≤ 5 mg/kg/day</span>。</span>,
-                        <span key="2">誘導緩解期 (Class III / IV)：<br/>• <span className="highlight-dose">IV Pulse Methylprednisolone 250-500 mg/day (1-3天)</span>，後接 <span className="highlight-dose">口服 Prednisone 0.3-0.5 mg/kg/day</span>，並在 <span className="highlight-dose">3-6個月內減至 ≤ 5 mg/day</span>。<br/>• 合併 <span className="highlight-dose">Cyclophosphamide (CYC) (Low-dose Euro-Lupus: 500 mg IV 每兩週一次，共6劑)</span> 或 <span className="highlight-dose">Mycophenolate mofetil (MMF) 2-3 g/day</span>。</span>,
-                        <span key="3">多標靶療法 (Add-on therapies)：可考慮加入 <span className="highlight-dose">Belimumab 10 mg/kg IV 每月一次</span> 或 <span className="highlight-dose">Voclosporin 23.7 mg BID</span> (建議與 MMF/low-dose steroid 併用)。</span>,
-                        <span key="4">維持期治療：首選 <span className="highlight-dose">MMF 1-2 g/day</span> 或 <span className="highlight-dose">Azathioprine (AZA) 1.5-2 mg/kg/day</span>，總療程至少 <span className="highlight-dose">36-60個月 (3-5年)</span>，視臨床反應而定。</span>
+                        <span key="1">基礎治療：所有 LN 患者除非有禁忌，均應使用 <span className="highlight-dose">Hydroxychloroquine (HCQ) ≤ 5 mg/kg/day</span>。</span>,
+                        <span key="2">誘導緩解期 (Class III / IV)：<br/>• <span className="highlight-dose">Pulse Methylprednisolone 250-500 mg x3天</span>，後接 <span className="highlight-dose">Prednisolone 0.3-0.5 mg/kg/day</span> 並在 3-6 個月內減至 ≤ 5 mg/d。<br/>• 合併 <span className="highlight-dose">Euro-Lupus CYC (500 mg IV q2w x6劑)</span> 或 <span className="highlight-dose">MMF 2-3 g/day</span>。</span>,
+                        <span key="3">CNI 輔助 (Tacrolimus)：起始 <span className="highlight-dose">0.06-0.1 mg/kg/day</span>，目標 Trough 為 <span className="highlight-dose">4-7 ng/mL</span>。Voclosporin 則固定劑量 23.7 mg BID。</span>,
+                        <span key="4">維持期：首選 <span className="highlight-dose">MMF 1-2 g/day</span> 或 <span className="highlight-dose">AZA 1.5-2 mg/kg/day</span>，總療程建議至少 36-60 個月。</span>
                     ],
                     monitoring: [
-                        "蛋白尿反應：評估治療第 12 個月時，蛋白尿是否降至 < 0.5 - 0.7 g/d 且無持續性血尿。",
-                        "監測 eGFR 是否穩定。定期檢驗 Anti-dsDNA 抗體效價與補體 (C3, C4) 濃度。",
-                        <span key="3">CNI 谷值濃度 (Trough level) 監控：針對使用傳統 CNI 者，<span className="highlight-dose">Tacrolimus 建議目標約 4–7 ng/mL</span>。</span>
+                        <span key="m1">治療反應評估：第 12 個月時蛋白尿降至 &lt; 0.5-0.7 g/d 且無持續性血尿。</span>,
+                        <span key="m2">定期監測 Anti-dsDNA、C3/C4 與 eGFR 穩定性。</span>,
+                        <span key="m3">CNI 使用者須監測血壓及腎毒性跡象。</span>
                     ]
                 },
                 {
@@ -763,15 +954,15 @@
                     year: "KDIGO 2024",
                     themeColor: "border-red-500",
                     treatment: [
-                        <span key="1">誘導緩解期：<br/>• <span className="highlight-dose">Rituximab (RTX) 375 mg/m² 每週一次 (共4週) 或 1000 mg 兩劑相隔兩週</span> 或 <span className="highlight-dose">Cyclophosphamide (CYC) (IV pulse 15 mg/kg 每 2-3 週 或 口服 2 mg/kg/day 共 3-6 個月)</span>。<br/>• 合併 <span className="highlight-dose">Glucocorticoids</span> (如 PEXIVAS reduced-dose regimen)，<span className="highlight-dose">第 6 個月時減至 5 mg/day 甚至停藥</span>。</span>,
-                        <span key="2">替代類固醇療法：<span className="highlight-dose">Avacopan 30 mg BID</span> 可考慮用以替代或大幅減少糖皮質素的劑量。</span>,
-                        <span key="3">血漿置換 (PLEX)：不常規使用。僅建議保留於伴隨嚴重肺泡出血 (DAH) 或抗 GBM 抗體陽性之患者。</span>,
-                        <span key="4">維持期治療：強烈建議 <span className="highlight-dose">Rituximab (RTX) 500 mg 每 6 個月一次</span> (較常使用之劑量)，總療程至少 <span className="highlight-dose">18-24 個月</span>。替代方案為 <span className="highlight-dose">Azathioprine 2 mg/kg/day</span>。</span>
+                        <span key="1">誘導期首選：<span className="highlight-dose">Rituximab (RTX) 375 mg/m² 1次/週 x4週</span> 或 <span className="highlight-dose">Cyclophosphamide (CYC) (15 mg/kg IV q2-3週)</span>。</span>,
+                        <span key="2">類固醇減量方案：採用 PEXIVAS 減量模式，<span className="highlight-dose">第 6 個月時應減至 5 mg/day</span>。</span>,
+                        <span key="3">替代方案：<span className="highlight-dose">Avacopan 30 mg BID</span> 可顯著減少或取代傳統糖皮質素的使用。</span>,
+                        <span key="4">維持期：首選 <span className="highlight-dose">Rituximab 500 mg 每 6 個月一次</span>，持續 18-24 個月.</span>
                     ],
                     monitoring: [
-                        "臨床活動度：監測血尿 (尿沉渣惡化常是復發早期指標) 與 eGFR。",
-                        "ANCA 效價：效價上升本身不可作為重啟免疫抑制劑的唯一依據，但需因此增加臨床監測頻率。",
-                        "感染預防：誘導期強烈建議給予 PCP 預防 (如 TMP-SMX)，並監測 RTX 導致的低免疫球蛋白血症 (IgG &lt; 3-4 g/L 且反覆感染時考慮 IVIG)。"
+                        <span key="m1">復發預警：監測血尿 (尿沈渣) 與 ANCA 效價變化。</span>,
+                        <span key="m2">感染預防：誘導期強烈建議併用 PCP 預防藥物。</span>,
+                        <span key="m3">RTX 導致的低免疫球蛋白血症監測 (IgG &lt; 3.4 g/L)。</span>
                     ]
                 },
                 {
@@ -779,14 +970,14 @@
                     year: "KDIGO 2021",
                     themeColor: "border-teal-500",
                     treatment: [
-                        <span key="1">風險分層：強烈建議使用 Anti-PLA2R 抗體作為診斷輔助及預後分層依據。低風險者給予支持性療法並觀察 (<span className="highlight-dose">3-6個月</span>)。</span>,
-                        <span key="2">中風險者：首選 <span className="highlight-dose">Rituximab (RTX) (例如 1 g x2 劑，或 375 mg/m² x4 劑)</span> 或 <span className="highlight-dose">Calcineurin inhibitors (CNI, 如 Tacrolimus 0.05-0.075 mg/kg/day 或 Cyclosporine 3.5-5 mg/kg/day)</span> 合併低劑量類固醇，CNI 建議使用 <span className="highlight-dose">至少 12-24 個月</span> 以減少復發。</span>,
-                        <span key="3">高/極高風險者 (如腎功能快速惡化)：推薦傳統的 <span className="highlight-dose">Modified Ponticelli regimen (交替類固醇與口服 Cyclophosphamide 2 mg/kg/day，為期 6 個月)</span>，或 RTX 合併 CNI/CYC。</span>
+                        <span key="1">Modified Ponticelli Regimen (6 個月療程)：<br/>• 月份 1, 3, 5：<span className="highlight-dose">第 1-3 天 IV Methylprednisolone 1g/day</span>；<span className="highlight-dose">第 4-30 天口服 Prednisolone 0.5 mg/kg/day</span>。<br/>• 月份 2, 4, 6：<span className="highlight-dose">口服 Cyclophosphamide 2.0 mg/kg/day</span>。</span>,
+                        <span key="2">CNI 治療 (中風險或不想用 CYC 者)：<br/>• <span className="highlight-dose">Tacrolimus 起始 0.05-0.075 mg/kg/day</span> (目標 3-8 ng/mL)；<br/>• 或 <span className="highlight-dose">Cyclosporine 3.5-5 mg/kg/day</span> (目標 125-175 ng/mL)。建議至少治療 12-24 個月。</span>,
+                        <span key="3">生物製劑：Rituximab (1g x2 劑) 針對高進展風險患者。</span>
                     ],
                     monitoring: [
-                        "免疫學緩解指標：Anti-PLA2R 抗體效價下降 (通常早於臨床蛋白尿緩解數月發生)。建議治療後每 3-6 個月監測。",
-                        "臨床指標：監測蛋白尿是否能達到部分或完全緩解 (目標 &lt; 3.5 g/d 且持續下降)，以及血清白蛋白濃度的回升。",
-                        <span key="3">CNI 谷值濃度 (Trough level) 監控：<span className="highlight-dose">Tacrolimus 建議目標 3–8 ng/mL</span>；<span className="highlight-dose">Cyclosporine A 建議目標 125–175 ng/mL</span>。</span>
+                        <span key="m1">關鍵指標：<span className="highlight-dose">Anti-PLA2R 抗體效價</span>，抗體清除常早於臨床緩解 3-6 個月發生。</span>,
+                        <span key="m2">CNI 使用者須密切追蹤血清肌酸酐，若上升超過基準 30% 須減量。</span>,
+                        <span key="m3">監測血清蛋白 (Albumin) 回升狀況。</span>
                     ]
                 },
                 {
@@ -794,167 +985,113 @@
                     year: "KDIGO 2021",
                     themeColor: "border-amber-500",
                     treatment: [
-                        <span key="1">MCD 第一線治療：<span className="highlight-dose">Prednisone 1 mg/kg/day</span> (最大 80 mg) 或 <span className="highlight-dose">2 mg/kg 隔日給藥</span> (最大 120 mg)，長達 <span className="highlight-dose">8-16 週</span>，多數患者能迅速緩解，之後於 6 個月內逐漸減量。</span>,
-                        <span key="2">MCD 復發或類固醇依賴/抗拒者：建議轉用口服 <span className="highlight-dose">Cyclophosphamide (2-2.5 mg/kg/d，共 8-12 週)</span>、<span className="highlight-dose">Rituximab</span>、<span className="highlight-dose">CNI</span> 或 <span className="highlight-dose">MMF</span>。</span>,
-                        <span key="3">原發性 FSGS：第一線亦為高劑量糖皮質素 (同 MCD，但建議給予至少 <span className="highlight-dose">16 週</span> 才能判定是否具抗拒性)。</span>,
-                        <span key="4">類固醇抗拒型 FSGS：首選 <span className="highlight-dose">Calcineurin inhibitor (CNI, 如 Cyclosporine 3-5 mg/kg/day 或 Tacrolimus 0.05-0.1 mg/kg/day)</span> 至少 <span className="highlight-dose">6 個月</span>；若達到緩解，建議持續治療至少 <span className="highlight-dose">12 個月</span> 以降低復發率。</span>
+                        <span key="1">MCD 首選：高劑量 <span className="highlight-dose">Prednisolone 1 mg/kg/day</span> (最大 80 mg)，給藥 8-16 週，緩解後在 6 個月內緩慢減量。</span>,
+                        <span key="2">類固醇依賴/頻繁復發 (MCD)：<br/>• <span className="highlight-dose">Cyclophosphamide 2-2.5 mg/kg/day</span> 給藥 8-12 週。<br/>• 或 <span className="highlight-dose">Rituximab</span>。</span>,
+                        <span key="3">類固醇抗拒型 (FSGS)：起始 <span className="highlight-dose">CNI 治療至少 6 個月</span>。<br/>• <span className="highlight-dose">Tacrolimus 0.05-0.1 mg/kg/day</span> (目標 5-7 ng/mL)；<br/>• <span className="highlight-dose">Cyclosporine 3-5 mg/kg/day</span> (目標 100-150 ng/mL)。</span>
                     ],
                     monitoring: [
-                        "尿蛋白緩解程度：MCD 預期可達完全緩解；FSGS 則需密切追蹤是否達到部分或完全緩解以決定腎臟存活預後。",
-                        <span key="2">CNI 谷值濃度 (Trough level) 監控：<span className="highlight-dose">Tacrolimus 建議目標 5–7 ng/mL</span>；<span className="highlight-dose">Cyclosporine A 建議目標 100–150 ng/mL</span>。長期使用須監控血壓、血糖及腎毒性。</span>
+                        <span key="m1">MCD 預期可達完全緩解；FSGS 目標為達成部分或完全緩解以保存腎功能。</span>,
+                        <span key="m2">長期 CNI 使用須監測代謝併發症 (高血糖、高血壓)。</span>
                     ]
                 }
             ];
 
             return (
-                <div className="space-y-4">
-                    <div className="mb-4">
-                        <h2 className="text-xl font-bold text-blue-900">腎絲球腎炎 (GN) 治療與追蹤指引總覽</h2>
-                        <p className="text-sm text-slate-500 mt-1">根據最新 KDIGO 臨床實踐指引整理，點擊下方各疾病分類即可展開詳細的治療策略、藥物劑量與臨床監控指標。</p>
+                <div className="space-y-2">
+                    <GNDosageCalc />
+                    <CNIReferenceTable />
+                    <div className="mb-2 px-2">
+                        <p className="text-sm text-slate-500 font-medium">根據最新 KDIGO 臨床指引整理，點擊下方各分類展開治療原則、建議劑量與監控指標。</p>
                     </div>
-                    
-                    {guidelines.map((gn, idx) => {
-                        const isExpanded = expandedState[idx];
-                        
-                        return (
-                            <div key={idx} className={`card gn-card ${gn.themeColor} mb-3 shadow-sm hover:shadow transition-shadow overflow-hidden`}>
-                                <div 
-                                    className="flex items-center justify-between cursor-pointer select-none py-1 -mx-1 px-1 rounded hover:bg-slate-50"
-                                    onClick={() => toggleExpand(idx)}
-                                >
-                                    <h3 className="text-lg font-bold text-slate-800 flex items-center">
-                                        <i data-lucide="shield-check" className="w-5 h-5 mr-2 text-slate-400"></i>
-                                        {gn.title}
-                                    </h3>
-                                    <div className="flex items-center">
-                                        <span className={`gn-badge bg-slate-100 text-slate-600 border border-slate-200 mr-4`}>
-                                            {gn.year}
-                                        </span>
-                                        <i data-lucide={isExpanded ? "chevron-up" : "chevron-down"} className="w-5 h-5 text-slate-400"></i>
-                                    </div>
+                    {guidelines.map((gn, idx) => (
+                        <CollapsibleCard 
+                            key={idx}
+                            title={gn.title}
+                            icon="shield-check"
+                            iconColor="text-slate-500"
+                            themeColor={gn.themeColor}
+                            rightAddon={<span className="gn-badge bg-slate-100 text-slate-600 border border-slate-200">{gn.year}</span>}
+                            defaultOpen={false}
+                        >
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Treatment Column */}
+                                <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                    <h4 className="font-bold text-blue-800 mb-3 flex items-center">
+                                        <i data-lucide="pill" className="w-4 h-4 mr-1"></i>
+                                        治療原則與劑量 (Treatment & Dose)
+                                    </h4>
+                                    <ul className="list-disc list-outside ml-4 space-y-3 text-sm text-slate-700 font-medium">
+                                        {gn.treatment.map((text, i) => (
+                                            <li key={i} className="leading-relaxed">{text}</li>
+                                        ))}
+                                    </ul>
                                 </div>
                                 
-                                {isExpanded && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 pt-5 border-t border-slate-200">
-                                        {/* Treatment Column */}
-                                        <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                                            <h4 className="font-bold text-blue-800 mb-3 flex items-center">
-                                                <i data-lucide="pill" className="w-4 h-4 mr-1"></i>
-                                                治療原則與劑量 (Treatment & Dose)
-                                            </h4>
-                                            <ul className="list-disc list-outside ml-4 space-y-3 text-sm text-slate-700 font-medium">
-                                                {gn.treatment.map((text, i) => (
-                                                    <li key={i} className="leading-relaxed">{text}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                        
-                                        {/* Monitoring Column */}
-                                        <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-                                            <h4 className="font-bold text-teal-700 mb-3 flex items-center">
-                                                <i data-lucide="activity" className="w-4 h-4 mr-1"></i>
-                                                追蹤與監控指標 (Monitoring)
-                                            </h4>
-                                            <ul className="list-disc list-outside ml-4 space-y-2 text-sm text-slate-700 font-medium">
-                                                {gn.monitoring.map((text, i) => (
-                                                    <li key={i} className="leading-relaxed">{text}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                )}
+                                {/* Monitoring Column */}
+                                <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+                                    <h4 className="font-bold text-teal-700 mb-3 flex items-center">
+                                        <i data-lucide="activity" className="w-4 h-4 mr-1"></i>
+                                        追蹤與監控指標 (Monitoring)
+                                    </h4>
+                                    <ul className="list-disc list-outside ml-4 space-y-2 text-sm text-slate-700 font-medium">
+                                        {gn.monitoring.map((text, i) => (
+                                            <li key={i} className="leading-relaxed">{text}</li>
+                                        ))}
+                                    </ul>
+                                </div>
                             </div>
-                        );
-                    })}
+                        </CollapsibleCard>
+                    ))}
                 </div>
             );
         };
 
         // --- Main App Component ---
         const App = () => {
-            const [activeTab, setActiveTab] = useState('renal');
-
             useEffect(() => {
-                // Initialize Lucide icons
                 lucide.createIcons();
             });
 
             return (
-                <div className="max-w-5xl mx-auto p-4">
-                    <header className="mb-6 border-b-2 border-blue-900 pb-4">
+                <div className="max-w-4xl mx-auto p-4">
+                    <header className="mb-8 border-b-2 border-blue-900 pb-4">
                         <h1 className="text-2xl font-bold text-blue-900 flex items-center gap-2 tracking-tight">
                             <i data-lucide="stethoscope" className="text-blue-700 w-7 h-7"></i>
                             Clinical Calculators & Guidelines
                         </h1>
-                        <p className="text-slate-500 text-sm mt-1 font-medium">Evidence-based Clinical Tools ── 整合電解質、風險評估與臨床指引</p>
+                        <p className="text-slate-500 text-sm mt-1 font-medium">Evidence-based Clinical Tools ── 整合電解質、酸鹼、風險評估與臨床指引</p>
                     </header>
 
-                    {/* Tabs */}
-                    <div className="flex border-b border-slate-300 mb-6 overflow-x-auto">
-                        <button 
-                            className={`px-5 py-2.5 font-bold text-sm whitespace-nowrap transition-colors rounded-t ${activeTab === 'renal' ? 'bg-white border-t-2 border-l border-r border-slate-300 text-blue-800 -mb-px' : 'text-slate-600 hover:bg-slate-50 border-transparent border-t-2 border-l border-r'}`}
-                            onClick={() => setActiveTab('renal')}
-                        >
-                            <i data-lucide="activity" className="inline-block w-4 h-4 mr-1"></i> 電解質 (Electrolytes)
-                        </button>
-                        <button 
-                            className={`px-5 py-2.5 font-bold text-sm whitespace-nowrap transition-colors rounded-t ${activeTab === 'acidbase' ? 'bg-white border-t-2 border-l border-r border-slate-300 text-blue-800 -mb-px' : 'text-slate-600 hover:bg-slate-50 border-transparent border-t-2 border-l border-r'}`}
-                            onClick={() => setActiveTab('acidbase')}
-                        >
-                            <i data-lucide="flask-conical" className="inline-block w-4 h-4 mr-1"></i> 酸鹼 (Acid-Base)
-                        </button>
-                        <button 
-                            className={`px-5 py-2.5 font-bold text-sm whitespace-nowrap transition-colors rounded-t ${activeTab === 'risk' ? 'bg-white border-t-2 border-l border-r border-slate-300 text-blue-800 -mb-px' : 'text-slate-600 hover:bg-slate-50 border-transparent border-t-2 border-l border-r'}`}
-                            onClick={() => setActiveTab('risk')}
-                        >
-                            <i data-lucide="clipboard-list" className="inline-block w-4 h-4 mr-1"></i> 風險評估 (Risk)
-                        </button>
-                        <button 
-                            className={`px-5 py-2.5 font-bold text-sm whitespace-nowrap transition-colors rounded-t ${activeTab === 'gn' ? 'bg-white border-t-2 border-l border-r border-slate-300 text-blue-800 -mb-px' : 'text-slate-600 hover:bg-slate-50 border-transparent border-t-2 border-l border-r'}`}
-                            onClick={() => setActiveTab('gn')}
-                        >
-                            <i data-lucide="book-open" className="inline-block w-4 h-4 mr-1"></i> GN 臨床指引 (GN Guidelines)
-                        </button>
-                    </div>
+                    {/* Section 1: Electrolytes */}
+                    <MainAccordion title="電解質 (Electrolytes)" icon="activity" iconColor="text-blue-600" defaultOpen={false}>
+                        <FeNaCalc />
+                        <FeKTTKGCalc />
+                        <FeCaCalc />
+                        <ARRCalc />
+                    </MainAccordion>
 
-                    {/* Tab Contents */}
-                    <div>
-                        {activeTab === 'renal' && (
-                            <div className="animate-fade-in">
-                                <FeNaCalc />
-                                <FeKTTKGCalc />
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <FeCaCalc />
-                                    <ARRCalc />
-                                </div>
-                            </div>
-                        )}
+                    {/* Section 2: Acid-Base */}
+                    <MainAccordion title="酸鹼 (Acid-Base)" icon="flask-conical" iconColor="text-teal-600">
+                        <ABGCalc />
+                        <SerumGapsCalc />
+                        <UrineGapsRTACalc />
+                    </MainAccordion>
 
-                        {activeTab === 'acidbase' && (
-                            <div className="animate-fade-in">
-                                <ABGCalc />
-                                <SerumGapsCalc />
-                                <UrineGapsRTACalc />
-                            </div>
-                        )}
+                    {/* Section 3: Risk Assessment */}
+                    <MainAccordion title="風險評估 (Risk Assessment)" icon="clipboard-list" iconColor="text-amber-600">
+                        <KFRECalc />
+                        <PREVENTCalc />
+                        <SCORE2DCalc />
+                    </MainAccordion>
 
-                        {activeTab === 'risk' && (
-                            <div className="animate-fade-in space-y-4">
-                                <KFRECalc />
-                                <PREVENTCalc />
-                                <SCORE2DCalc />
-                            </div>
-                        )}
-
-                        {activeTab === 'gn' && (
-                            <div className="animate-fade-in">
-                                <GNGuidelinesViewer />
-                            </div>
-                        )}
-                    </div>
+                    {/* Section 4: GN Guidelines */}
+                    <MainAccordion title="GN 臨床指引 (GN Guidelines)" icon="book-open" iconColor="text-purple-600" defaultOpen={false}>
+                        <GNGuidelinesViewer />
+                    </MainAccordion>
                     
                     <footer className="text-center text-slate-400 text-xs mt-8 pb-4 font-medium">
-                        Disclaimer: 此工具僅供醫療專業人員參考使用，不能取代臨床專業判斷。
+                        <div className="mb-1 text-slate-500 font-bold">花蓮慈濟鄧子聰醫師整理</div>
+                        <div>Disclaimer: 此工具僅供醫療專業人員參考使用，不能取代臨床專業判斷。</div>
                     </footer>
                 </div>
             );
