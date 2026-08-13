@@ -665,23 +665,25 @@
 
         // GN Dosage Calculator Component
         const GNDosageCalc = () => {
-            const [weight,setWeight]=useState('');
-            const [height,setHeight]=useState('');
-            const w=Number(weight), h=Number(height);
-            const bsa=(Number.isFinite(w)&&w>0&&Number.isFinite(h)&&h>0)?Math.sqrt(h*w/3600).toFixed(2):null;
-            return (
-                <div className="bg-amber-50 border border-amber-300 rounded-lg p-4 mb-4 shadow-sm">
-                    <h3 className="text-amber-950 font-bold mb-3">GN 免疫抑制處方安全入口</h3>
-                    <p className="text-sm text-slate-800 mb-3">已移除只依體重自動產生 tacrolimus、cyclosporine、rituximab、steroid 與 cyclophosphamide 處方的功能。這些藥物的 regimen、上限、間隔及腎功能／年齡／血球調整會因疾病與 protocol 不同，不能由體重單獨決定。</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-md">
-                        <InputNumber label="身高" unit="cm" value={height} onChange={setHeight} placeholder="170"/>
-                        <InputNumber label="體重" unit="kg" value={weight} onChange={setWeight} placeholder="60"/>
-                    </div>
-                    <div className="text-sm font-bold text-amber-900">Mosteller BSA：{bsa ? bsa+" m²" : "請輸入有效身高與體重"}</div>
-                    <div className="mt-3 text-xs text-slate-700">開立前至少確認：疾病／病理型、治療目標、年齡、eGFR、CBC、肝功能、感染篩檢、疫苗與生育風險，並依最新版 KDIGO 及院內 protocol 核對。本站不直接輸出處方。</div>
-                </div>
-            );
-        };
+ const [weight,setWeight]=useState(''); const [height,setHeight]=useState('');
+ const w=Number(weight), h=Number(height);
+ const valid=Number.isFinite(w)&&w>0&&w<=300;
+ const bsa=valid&&Number.isFinite(h)&&h>0&&h<=250?Math.sqrt(h*w/3600):null;
+ const res=valid?{predLow:(w*.5).toFixed(1),predHigh:w.toFixed(1),tacLow:(w*.05).toFixed(2),tacHigh:(w*.1).toFixed(2),tacBIDLow:(w*.025).toFixed(2),tacBIDHigh:(w*.05).toFixed(2),csaLow:(w*3).toFixed(1),csaHigh:(w*5).toFixed(1),csaBIDLow:(w*1.5).toFixed(1),csaBIDHigh:(w*2.5).toFixed(1),cycOral:(w*2).toFixed(1),cycIV:(w*15).toFixed(0),rtx:bsa?(bsa*375).toFixed(0):null}:null;
+ return <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 shadow-sm">
+  <h3 className="text-blue-900 font-bold mb-2">GN 常用免疫抑制藥建議劑量</h3>
+  <p className="text-xs text-slate-600 mb-3">依實際體重／BSA 快速換算常見起始建議；疾病別 regimen、最大劑量、療程及調整仍以最新版指引與院內 protocol 為準。</p>
+  <div className="flex flex-wrap gap-4 mb-4"><div className="w-32"><InputNumber label="身高" unit="cm" value={height} onChange={setHeight} placeholder="170"/></div><div className="w-32"><InputNumber label="體重" unit="kg" value={weight} onChange={setWeight} placeholder="60"/></div>{res&&<div className="flex items-end pb-3"><span className="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded">BSA: {bsa?bsa.toFixed(2):"---"} m²</span></div>}</div>
+  {res&&<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+   <div className="bg-white p-3 rounded border"><p className="text-[10px] font-bold text-slate-500">TACROLIMUS｜0.05–0.1 mg/kg/day</p><p className="text-sm font-semibold text-blue-800">全日：{res.tacLow}–{res.tacHigh} mg</p><p className="text-xs text-blue-600">BID：{res.tacBIDLow}–{res.tacBIDHigh} mg/dose</p><p className="text-[10px] text-slate-500 mt-2">依 trough、反應、交互作用與腎毒性調整。</p></div>
+   <div className="bg-white p-3 rounded border"><p className="text-[10px] font-bold text-slate-500">CYCLOSPORINE｜3–5 mg/kg/day</p><p className="text-sm font-semibold text-blue-800">全日：{res.csaLow}–{res.csaHigh} mg</p><p className="text-xs text-blue-600">BID：{res.csaBIDLow}–{res.csaBIDHigh} mg/dose</p><p className="text-[10px] text-slate-500 mt-2">依 trough/C2、血壓、K、Cr 與交互作用調整。</p></div>
+   <div className="bg-white p-3 rounded border"><p className="text-[10px] font-bold text-slate-500">RITUXIMAB｜375 mg/m²</p><p className="text-sm font-semibold text-rose-700">每次：{res.rtx?res.rtx+" mg":"需輸入身高"}</p><p className="text-[10px] text-slate-500 mt-2">此為 BSA regimen 單次量；次數依疾病。部分疾病採 1 g ×2。</p></div>
+   <div className="bg-white p-3 rounded border"><p className="text-[10px] font-bold text-slate-500">PREDNISOLONE｜0.5–1 mg/kg/day</p><p className="text-sm font-semibold text-blue-800">全日：{res.predLow}–{res.predHigh} mg</p><p className="text-[10px] text-slate-500 mt-2">未套用疾病別上限、pulse 或 taper。</p></div>
+   <div className="bg-white p-3 rounded border lg:col-span-2"><p className="text-[10px] font-bold text-slate-500">CYCLOPHOSPHAMIDE</p><p className="text-sm font-semibold text-indigo-800">口服 2 mg/kg/day：{res.cycOral} mg/day</p><p className="text-sm font-semibold text-indigo-800">IV 15 mg/kg/pulse：{res.cycIV} mg/pulse</p><p className="text-[10px] text-rose-700 mt-2">依年齡、eGFR、WBC nadir、感染及累積劑量調整；Euro-Lupus 500 mg 固定 regimen 不適用此換算。</p></div>
+  </div>}
+  <div className="mt-3 p-2 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-950">開立前確認疾病／病理型、protocol、CBC、eGFR、肝功能、感染篩檢、疫苗、生育風險與 prophylaxis；肥胖或水腫患者是否採實際體重需個別判斷。</div>
+ </div>;
+};
 
         const CNIReferenceTable = () => (
             <div className="mt-4 mb-6 bg-slate-50 border border-slate-200 rounded-lg overflow-hidden shadow-sm">
