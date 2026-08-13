@@ -732,54 +732,67 @@
         const GNGuidelinesViewer = () => {
             const guidelines = [
                 {
-                    title: "IgA 腎病 (IgAN) & IgA 血管炎 (IgAV)",
-                    year: "KDIGO 2025",
-                    themeColor: "border-sky-500",
-                    treatment: [
-                        <span key="1">最佳支持性療法 (OSC)：所有患者應接受最大耐受劑量 RAASi、嚴格血壓控制 (目標 SBP &lt; 120 mmHg)，並建議使用 <span className="highlight-dose">SGLT2 抑制劑</span> 以降低腎臟惡化風險。</span>,
-                        <span key="2">高風險判定：經過 90 天 OSC 後，若 <span className="highlight-dose">尿蛋白仍持續 &gt; 0.5 g/d</span>，代表具備高度進展風險，應考慮啟動免疫抑制治療。</span>,
-                        <span key="3">系統性糖皮質素 (TESTING 降低劑量方案)：建議起始劑量為 <span className="highlight-dose">口服 Prednisolone 0.5 mg/kg/day</span> (由 Methylprednisolone 0.4 換算)，逐漸減量，總療程 <span className="highlight-dose">6-9 個月</span>。須併用 PCP 預防藥物。</span>,
-                        <span key="4">腸道釋放型 Budesonide (Nefecon)：<span className="highlight-dose">16 mg/day</span> 療程 9 個月. 適用於有進展風險且 eGFR ≥ 30 的患者，副作用低於全身性類固醇。</span>,
-                        <span key="5">CNI 治療：在部分亞洲臨床實踐中，<span className="highlight-dose">Tacrolimus 起始 0.05 mg/kg/day</span> 可能考慮作為減少尿蛋白的輔助手段，但需監測腎毒性。</span>
-                    ],
-                    monitoring: [
-                        <span key="m1">蛋白尿控制目標：盡可能降低至 &lt; 1 g/d，理想目標 &lt; 0.5 g/d。</span>,
-                        <span key="m2">密切監測 eGFR 下降斜率 (Slope)。</span>,
-                        <span key="m3">使用類固醇期間，須監測骨密度、感染風險及血糖。</span>
-                    ]
-                },
-                {
-                    title: "狼瘡性腎炎 (Lupus Nephritis, LN)",
-                    year: "KDIGO 2024",
-                    themeColor: "border-purple-500",
-                    treatment: [
-                        <span key="1">基礎治療：所有 LN 患者除非有禁忌，均應使用 <span className="highlight-dose">Hydroxychloroquine (HCQ) ≤ 5 mg/kg/day</span>。</span>,
-                        <span key="2">誘導緩解期 (Class III / IV)：<br/>• <span className="highlight-dose">Pulse Methylprednisolone 250-500 mg x3天</span>，後接 <span className="highlight-dose">Prednisolone 0.3-0.5 mg/kg/day</span> 並在 3-6 個月內減至 ≤ 5 mg/d。<br/>• 合併 <span className="highlight-dose">Euro-Lupus CYC (500 mg IV q2w x6劑)</span> 或 <span className="highlight-dose">MMF 2-3 g/day</span>。</span>,
-                        <span key="3">CNI 輔助 (Tacrolimus)：起始 <span className="highlight-dose">0.06-0.1 mg/kg/day</span>，目標 Trough 為 <span className="highlight-dose">4-7 ng/mL</span>。Voclosporin 則固定劑量 23.7 mg BID。</span>,
-                        <span key="4">維持期：首選 <span className="highlight-dose">MMF 1-2 g/day</span> 或 <span className="highlight-dose">AZA 1.5-2 mg/kg/day</span>，總療程建議至少 36-60 個月。</span>
-                    ],
-                    monitoring: [
-                        <span key="m1">治療反應評估：第 12 個月時蛋白尿降至 &lt; 0.5-0.7 g/d 且無持續性血尿。</span>,
-                        <span key="m2">定期監測 Anti-dsDNA、C3/C4 與 eGFR 穩定性。</span>,
-                        <span key="m3">CNI 使用者須監測血壓及腎毒性跡象。</span>
-                    ]
-                },
-                {
-                    title: "ANCA 相關血管炎 (ANCA-Associated Vasculitis)",
-                    year: "KDIGO 2024",
-                    themeColor: "border-red-500",
-                    treatment: [
-                        <span key="1">誘導期首選：<span className="highlight-dose">Rituximab (RTX) 375 mg/m² 1次/週 x4週</span> 或 <span className="highlight-dose">Cyclophosphamide (CYC) (15 mg/kg IV q2-3週)</span>。</span>,
-                        <span key="2">類固醇減量方案：採用 PEXIVAS 減量模式，<span className="highlight-dose">第 6 個月時應減至 5 mg/day</span>。</span>,
-                        <span key="3">替代方案：<span className="highlight-dose">Avacopan 30 mg BID</span> 可顯著減少或取代傳統糖皮質素的使用。</span>,
-                        <span key="4">維持期：首選 <span className="highlight-dose">Rituximab 500 mg 每 6 個月一次</span>，持續 18-24 個月.</span>
-                    ],
-                    monitoring: [
-                        <span key="m1">復發預警：監測血尿 (尿沈渣) 與 ANCA 效價變化。</span>,
-                        <span key="m2">感染預防：誘導期強烈建議併用 PCP 預防藥物。</span>,
-                        <span key="m3">RTX 導致的低免疫球蛋白血症監測 (IgG &lt; 3.4 g/L)。</span>
-                    ]
-                },
+ title:"IgA 腎病 (IgAN)", year:"KDIGO 2025", themeColor:"border-sky-500",
+ treatment:[
+  <span key="1"><strong>適用與目標：</strong>腎切片確診 IgAN；持續蛋白尿 ≥0.5 g/day 即有進展風險。終身目標為 eGFR slope 接近生理性下降（多數成人 &lt;1 mL/min/year），蛋白尿至少 &lt;0.5 g/day，理想 &lt;0.3 g/day。</span>,
+  <span key="2"><strong>腎保護：</strong>限鈉 &lt;2 g/day、戒菸、體重／運動；最大耐受 ACEi 或 ARB（不可合併），必要時加入 SGLT2i。治療應依風險與機轉並行，不必固定等待90天才處理。</span>,
+  <span key="3"><strong>疾病特異治療：</strong>有進展風險者可考慮 targeted-release budesonide（Nefecon）<span className="highlight-dose">16 mg once daily ×9個月</span>；療程後仍需持續腎保護並追蹤復發。</span>,
+  <span key="4"><strong>Sparsentan：</strong><span className="highlight-dose">400 mg once daily</span> 可取代 ACEi/ARB 用於適合者；<strong>不可與 ACEi、ARB 或其他 endothelin receptor antagonist 併用</strong>，並監測血壓、K、eGFR、水腫、肝功能及妊娠風險。核准狀態依地區而異。</span>,
+  <span key="5"><strong>全身性 glucocorticoid：</strong>僅在充分討論感染與代謝毒性後使用 reduced-dose regimen（methylprednisolone約0.4 mg/kg/day；等效 prednisone約0.5 mg/kg/day，依 TESTING taper約6–9個月），並給予 antimicrobial prophylaxis。一般 IgAN 不把 CNI 當標準常規治療。</span>
+ ],
+ monitoring:[
+  <span key="m1">每次追蹤：標準化蛋白尿（UPCR或24小時）、Cr/eGFR、K、血壓、體重／水腫與副作用；頻率依風險及新藥起始加密。</span>,
+  <span key="m2">藥物開始或調整後約1–2週複查 Cr/eGFR、K及血壓；持續以蛋白尿與 eGFR slope 動態評估，而非單次數值。</span>,
+  <span key="m3">International IgAN Prediction Tool 用於預後溝通，不能預測特定治療效果；MEST-C 或 crescents 不可單獨決定免疫抑制。</span>,
+  <span key="m4">Nefecon／全身 steroid：監測感染、血糖、血壓、體重、眼睛與骨骼風險；Sparsentan 依標示監測肝功能、體液滯留及妊娠。</span>
+ ]
+},
+{
+ title:"IgA 血管炎腎炎 (IgAVN)", year:"KDIGO 2025", themeColor:"border-cyan-500",
+ treatment:[
+  <span key="1"><strong>先確認腎炎：</strong>成人疑似 IgAV 若蛋白尿 ≥0.5 g/day 持續 &gt;4週、腎功能受損或 RPGN，應腎切片；並評估次發原因與符合年齡／性別的惡性腫瘤篩檢。</span>,
+  <span key="2"><strong>不可用 steroid 預防腎炎：</strong>孤立腎外 IgAV 不建議系統性 glucocorticoid 預防 IgAVN。IgAVN 蛋白尿 ≥0.5 g/day 視為進展風險。</span>,
+  <span key="3"><strong>非 RPGN：</strong>限鈉、血壓目標約≤120/70、ACEi/ARB 為首選，並可考慮 SGLT2i；若考慮 steroid，採 IgAN reduced-dose regimen並做 antimicrobial prophylaxis。</span>,
+  <span key="4"><strong>RPGN／器官威脅：</strong>個別評估風險效益；同意治療者依 KDIGO 2024 AAV induction 原則處理。肺、GI、皮膚等嚴重腎外表現可能改變策略；plasma exchange 證據不足。</span>
+ ],
+ monitoring:[
+  <span key="m1">追蹤 UPCR／24小時蛋白、尿沉渣、Cr/eGFR、血壓及腎外活動；以連續變化動態重估免疫抑制需要。</span>,
+  <span key="m2">International IgAN Prediction Tool 不適用 IgAVN；MEST-C 或 crescent 數量不可單獨決定用藥。</span>,
+  <span key="m3">成人監測皮膚、GI、肺與神經表現；免疫抑制期間依藥物監測 CBC、感染與毒性。</span>
+ ]
+},
+{
+ title:"狼瘡性腎炎 (Lupus Nephritis, LN)", year:"KDIGO 2024", themeColor:"border-purple-500",
+ treatment:[
+  <span key="1"><strong>基礎治療：</strong>除禁忌外使用 hydroxychloroquine，長期平均劑量 <span className="highlight-dose">≤5 mg/kg/day（actual body weight）</span>；依腎功能與毒性調整並安排視網膜篩檢。</span>,
+  <span key="2"><strong>Active Class III/IV ± V：</strong>IV methylprednisolone <span className="highlight-dose">0.25–0.5 g/day ×1–3天</span>（依嚴重度），接 prednisone約0.35–1 mg/kg/day（max 80 mg/day）並在數月內 taper；同時選下列一種方案。</span>,
+  <span key="3">① MPAA：MMF <span className="highlight-dose">1–1.5 g BID</span>或 MPA sodium 0.72–1.08 g BID，至少6個月；② CYC：Euro-Lupus 500 mg IV q2wk ×6、NIH 0.5–1 g/m² monthly ×6，或 oral 1–1.5 mg/kg/day ×3個月。</span>,
+  <span key="4">③ Belimumab：IV 10 mg/kg q2wk ×3後q4wk，合併 MPAA 或 reduced-dose CYC；④ MPAA＋CNI：voclosporin 23.7 mg BID（trial eGFR &gt;45）或 tacrolimus（trough約5.5 ng/mL，資料主要來自中國病人）＋reduced-dose MPAA。腎功能明顯受損時慎用 CNI。</span>,
+  <span key="5"><strong>Pure Class V：</strong>依蛋白尿程度、併發症與腎外活動決定 supportive therapy 或 glucocorticoid＋MPAA／CNI／其他免疫抑制；不可直接套用 proliferative LN 單一路徑。</span>,
+  <span key="6"><strong>維持：</strong>首選 MPAA；妊娠規劃／不耐受可用 AZA。初始＋維持免疫抑制總療程通常至少<span className="highlight-dose">36個月</span>，再依反應、復發風險與毒性個別化。</span>
+ ],
+ monitoring:[
+  <span key="m1"><strong>反應：</strong>complete response 約為蛋白尿 ≤0.5 g/g且腎功能穩定／改善；partial response 為蛋白尿至少下降50%且 &lt;3 g/g、腎功能穩定／改善，通常於6–12個月評估。血尿不是 complete response 的必要條件。</span>,
+  <span key="m2">固定追蹤 UPCR、尿沉渣、Cr/eGFR、albumin、CBC、C3/C4、anti-dsDNA與血壓；治療早期／變動期加密。</span>,
+  <span key="m3">反應不足先確認 adherence與藥物暴露、重新評估診斷／慢性度；若結果會改變治療，考慮 repeat biopsy。</span>,
+  <span key="m4">依藥物監測：MPAA/CYC之CBC、感染、肝功能與生育風險；CNI之Cr/eGFR、K、Mg、血壓、血糖及 trough（適用時）；HCQ眼科；belimumab感染／精神症狀。</span>
+ ]
+},
+{
+ title:"ANCA 相關血管炎 (AAV)", year:"KDIGO 2024", themeColor:"border-red-500",
+ treatment:[
+  <span key="1"><strong>誘導：</strong>glucocorticoid＋rituximab或cyclophosphamide；選擇依新發／復發、PR3、年齡、生育、腎功能、嚴重度與感染風險。RTX可用375 mg/m² weekly ×4或1 g於week 0、2；CYC劑量依上方年齡／GFR／WBC計算器。</span>,
+  <span key="2"><strong>Glucocorticoid：</strong>優先採 PEXIVAS reduced-dose taper；CYC induction 後 prednisone約於6個月降至5 mg/day。Avacopan <span className="highlight-dose">30 mg BID</span>可作 glucocorticoid 替代策略，須與RTX或CYC induction合用並監測肝功能／交互作用。</span>,
+  <span key="3"><strong>RTX維持：</strong>MAINRITSAN：緩解時500 mg ×2，之後month 6、12、18各500 mg；或 RITAZAREM：1 g於維持開始，之後month 4、8、12、16。也可用AZA＋低劑量 steroid；療程約18個月至4年，依復發風險個別化。</span>,
+  <span key="4">若持續 dialysis 3個月且無任何腎外活動，可考慮停止免疫抑制。SCr &gt;3.4 mg/dL、需透析／快速上升或低氧性肺泡出血時，依KDIGO情境考慮 plasma exchange。</span>
+ ],
+ monitoring:[
+  <span key="m1">疾病活動：症狀、Cr/eGFR、尿沉渣、蛋白尿與發炎指標。ANCA變化可提示復發風險，但<strong>不可單獨據此加藥或停藥</strong>。</span>,
+  <span key="m2">RTX：治療前IgG並至少每6個月追蹤；基線IgG &lt;3 g/L提示較高免疫缺陷風險。依情境監測CD19、感染及infusion reaction。</span>,
+  <span key="m3">PJP prophylaxis：CYC全療程，或RTX induction後至少6個月；反覆RTX、結構性肺病或持續免疫抑制者考慮延長。</span>,
+  <span key="m4">開始前完成HBV（HBsAg、anti-HBc、anti-HBs）、TB風險、疫苗與生育評估；CYC依CBC nadir／腎功能調整並監測膀胱毒性與累積劑量。</span>
+ ]
+},
                 {
                     title: "原發性膜性腎病變 (Primary Membranous Nephropathy)",
                     year: "KDIGO 2021",
