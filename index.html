@@ -439,16 +439,16 @@
             if (uag !== null) {
                 const uagVal = parseFloat(uag);
                 if (uagVal > 0) {
-                    rtaMsg = "UAG 為正值 (>0)，提示腎臟排酸(NH4+)障礙，符合 RTA 表現。";
+                    rtaMsg = "UAG 為正值 (>0)：若已確認為高氯性、正常陰離子間隙代謝性酸中毒，且尿鈉足夠，才支持尿 NH4+ 排泄不足；不能單憑 UAG 診斷 RTA。";
                     if (upH && sK) {
                         const uphVal = parseFloat(upH);
                         const skVal = parseFloat(sK);
                         if (uphVal >= 5.5 && skVal < 5.0) {
-                            rtaMsg += " ➔ 判定為：Type 1 (遠端) RTA (特徵：Urine pH ≥ 5.5，無高血鉀)";
+                            rtaMsg += " ➔ 表型較支持 distal acidification defect；請排除 UTI、低遠端 Na 供應及其他干擾後再診斷 distal RTA";
                         } else if (uphVal < 5.5 && skVal >= 5.0) {
-                            rtaMsg += " ➔ 判定為：Type 4 RTA (特徵：Urine pH < 5.5，伴隨高血鉀)";
+                            rtaMsg += " ➔ 高血鉀合併尿 NH4+ 排泄不足，需評估 hypoaldosteronism／aldosterone resistance；尿 pH 可低於 5.5";
                         } else if (uphVal < 5.5 && skVal < 5.0) {
-                             rtaMsg += " ➔ 判定為：Type 2 (近端) RTA (特徵：Urine pH < 5.5，無高血鉀。註：須在非重碳酸鹽大量流送的穩定狀態下)";
+                             rtaMsg += " ➔ 此表型不能單靠 UAG 確診 proximal RTA；需配合 bicarbonate loading／FEHCO3、Fanconi syndrome 評估";
                         } else {
                              rtaMsg += " ➔ 判定：表現不典型，請綜合臨床狀況評估。";
                         }
@@ -456,7 +456,7 @@
                         rtaMsg += " (請輸入 Urine pH 與 血清 K 以自動判定 RTA 類型)";
                     }
                 } else if (uagVal < 0) {
-                    rtaMsg = "UAG 為負值 (<0)，表示腎臟適當增加 NH4+ 排泄，通常代表腸胃道鹼流失 (如腹瀉)。";
+                    rtaMsg = "UAG 為負值 (<0)，通常支持尿 NH4+ 排泄增加；在正常陰離子間隙代謝性酸中毒時較支持腎外 bicarbonate 流失（如腹瀉），但仍需結合臨床情境。";
                 } else {
                     rtaMsg = "UAG 接近 0，結果處於邊界值。可參考 Urine Osmo Gap 評估 NH4+ 排泄量。";
                 }
@@ -479,7 +479,7 @@
                         <ResultView 
                             value={uag} unit="mEq/L" description="Urine Anion Gap (UAG)"
                             references={[
-                                "公式: UAG = 尿鈉(Na) + 2尿鉀(K) - 尿氯(Cl)",
+                                "公式: UAG = 尿鈉(Na) + 尿鉀(K) - 尿氯(Cl)",
                                 "正常情況或腸胃道鹼流失: UAG < 0", 
                                 "腎小管酸中毒 (RTA): UAG > 0",
                                 "Ref: Goldstein MB, et al. Am J Med Sci. 1986;292:198-202."
@@ -519,215 +519,98 @@
             const [hco3, setHco3] = useState('');
 
             const analyzeABG = () => {
-                if (!ph || !pco2 || !hco3) return null;
-                const vPh = parseFloat(ph);
-                const vPco2 = parseFloat(pco2);
-                const vHco3 = parseFloat(hco3);
-                
-                let primary = "";
-                let comp = [];
-
-                if (vPh < 7.35) { // Acidemia
-                    if (vPco2 > 45 && vHco3 < 22) {
-                        primary = "混合型酸中毒 (Mixed Acidosis)";
-                    } else if (vHco3 < 22) {
-                        primary = "代謝性酸中毒 (Metabolic Acidosis)";
-                        const expectedPco2 = 1.5 * vHco3 + 8;
-                        comp.push(`代償預期 PaCO2: ${(expectedPco2 - 2).toFixed(1)} ~ ${(expectedPco2 + 2).toFixed(1)}`);
-                        if (vPco2 > expectedPco2 + 2) comp.push("合併未代償之 呼吸性酸中毒");
-                        if (vPco2 < expectedPco2 - 2) comp.push("合併 呼吸性鹼中毒");
-                    } else if (vPco2 > 45) {
-                        primary = "呼吸性酸中毒 (Respiratory Acidosis)";
-                        const acuteHco3 = 24 + ((vPco2 - 40) / 10) * 1;
-                        const chronicHco3 = 24 + ((vPco2 - 40) / 10) * 3.5; // range 3-4
-                        comp.push(`急性代償預期 HCO3: ~${acuteHco3.toFixed(1)}`);
-                        comp.push(`慢性代償預期 HCO3: ~${chronicHco3.toFixed(1)}`);
-                    }
-                } else if (vPh > 7.45) { // Alkalemia
-                    if (vPco2 < 35 && vHco3 > 26) {
-                        primary = "混合型鹼中毒 (Mixed Alkalosis)";
-                    } else if (vHco3 > 26) {
-                        primary = "代謝性鹼中毒 (Metabolic Alkalosis)";
-                        const expectedPco2 = 40 + 0.7 * (vHco3 - 24);
-                        comp.push(`代償預期 PaCO2: ${(expectedPco2 - 2).toFixed(1)} ~ ${(expectedPco2 + 2).toFixed(1)}`);
-                    } else if (vPco2 < 35) {
-                        primary = "呼吸性鹼中毒 (Respiratory Alkalosis)";
-                        const acuteHco3 = 24 - ((40 - vPco2) / 10) * 2;
-                        const chronicHco3 = 24 - ((40 - vPco2) / 10) * 4.5; // range 4-5
-                        comp.push(`急性代償預期 HCO3: ~${acuteHco3.toFixed(1)}`);
-                        comp.push(`慢性代償預期 HCO3: ~${chronicHco3.toFixed(1)}`);
-                    }
-                } else {
-                    primary = "pH值正常範圍 (完全代償或無酸鹼異常)";
+                if (ph === '' || pco2 === '' || hco3 === '') return null;
+                const vPh = Number(ph), vPco2 = Number(pco2), vHco3 = Number(hco3);
+                if (![vPh,vPco2,vHco3].every(Number.isFinite) || vPh < 6.5 || vPh > 8 || vPco2 <= 0 || vHco3 <= 0) {
+                    return { primary: "輸入值超出可分析範圍", comp: ["請確認單位及檢體資料。"] };
                 }
+                const acidDirection = vHco3 < 24 || vPco2 > 40;
+                const alkDirection = vHco3 > 24 || vPco2 < 40;
+                let primary = "", comp = [];
 
-                return { primary, comp };
+                if (vHco3 < 22) {
+                    const expected = 1.5 * vHco3 + 8;
+                    primary = "代謝性酸中毒";
+                    comp.push(`Winter 預期 PaCO2: ${(expected-2).toFixed(1)}–${(expected+2).toFixed(1)} mmHg`);
+                    if (vPco2 > expected+2) comp.push("另合併呼吸性酸中毒");
+                    else if (vPco2 < expected-2) comp.push("另合併呼吸性鹼中毒");
+                } else if (vHco3 > 26) {
+                    const expected = 40 + 0.7*(vHco3-24);
+                    primary = "代謝性鹼中毒";
+                    comp.push(`預期 PaCO2: ${(expected-5).toFixed(1)}–${(expected+5).toFixed(1)} mmHg`);
+                    if (vPco2 > expected+5) comp.push("另合併呼吸性酸中毒");
+                    else if (vPco2 < expected-5) comp.push("另合併呼吸性鹼中毒");
+                } else if (vPco2 > 45) {
+                    primary = "呼吸性酸中毒";
+                    const delta=(vPco2-40)/10;
+                    comp.push(`急性預期 HCO3 約 ${(24+delta).toFixed(1)}；慢性約 ${(24+3.5*delta).toFixed(1)} mEq/L`);
+                } else if (vPco2 < 35) {
+                    primary = "呼吸性鹼中毒";
+                    const delta=(40-vPco2)/10;
+                    comp.push(`急性預期 HCO3 約 ${(24-2*delta).toFixed(1)}；慢性約 ${(24-4.5*delta).toFixed(1)} mEq/L`);
+                } else {
+                    primary = "未見明顯單純酸鹼異常";
+                }
+                if (vPh >= 7.35 && vPh <= 7.45 && acidDirection && alkDirection)
+                    comp.unshift("pH 正常不能排除混合性或已代償異常；請依預期代償逐項核對。");
+                return {primary,comp};
             };
-
-            const result = analyzeABG();
-
+            const result=analyzeABG();
             return (
                 <CollapsibleCard title="動脈血氣體分析 (ABG)" icon="wind" iconColor="text-sky-500" themeColor="border-sky-400">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <InputNumber label="pH" unit="" value={ph} onChange={setPh} />
-                        <InputNumber label="PaCO2" unit="mmHg" value={pco2} onChange={setPco2} />
-                        <InputNumber label="HCO3" unit="mEq/L" value={hco3} onChange={setHco3} />
+                        <InputNumber label="pH" unit="" value={ph} onChange={setPh}/>
+                        <InputNumber label="PaCO2" unit="mmHg" value={pco2} onChange={setPco2}/>
+                        <InputNumber label="HCO3" unit="mEq/L" value={hco3} onChange={setHco3}/>
                     </div>
-                    {result && (
-                        <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded">
-                            <div className="text-base font-bold text-blue-900 mb-2">判斷結果：{result.primary}</div>
-                            {result.comp.length > 0 && (
-                                <ul className="list-disc list-inside text-slate-700 text-sm space-y-1 font-medium">
-                                    {result.comp.map((c, i) => <li key={i}>{c}</li>)}
-                                </ul>
-                            )}
-                        </div>
-                    )}
-                    <div className="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-500 font-medium space-y-1">
-                        <div><strong>📚 ABG 代償公式 (Boston Rules) Reference:</strong></div>
-                        <div>• 代謝性酸中毒 (Winter's formula): 預期 PaCO2 = 1.5 × HCO3 + 8 (±2)</div>
-                        <div>• 代謝性鹼中毒: 預期 PaCO2 = 40 + 0.7 × (HCO3 - 24) (±2)</div>
-                        <div>• 呼吸性酸中毒: 急性代償 ΔHCO3 = 1 × (ΔPaCO2/10)；慢性代償 ΔHCO3 = 3.5 × (ΔPaCO2/10)</div>
-                        <div>• 呼吸性鹼中毒: 急性代償 ΔHCO3 = 2 × (ΔPaCO2/10)；慢性代償 ΔHCO3 = 4.5 × (ΔPaCO2/10)</div>
-                        <div>(Ref: Adrogué HJ, Madias NE. Management of life-threatening acid-base disorders. N Engl J Med. 1998;338:26-34.)</div>
-                    </div>
+                    {result && <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded">
+                        <div className="text-base font-bold text-blue-900 mb-2">判讀：{result.primary}</div>
+                        <ul className="list-disc list-inside text-slate-700 text-sm space-y-1">{result.comp.map((x,i)=><li key={i}>{x}</li>)}</ul>
+                    </div>}
+                    <div className="mt-4 text-xs text-slate-600">本工具僅分析三項基本數值；anion gap、albumin-corrected AG 與 delta ratio 仍須另行評估。危急值應先確認檢體並依臨床處置。</div>
                 </CollapsibleCard>
             );
         };
 
         // --- Calculators for Section 3 (Risk Assessment) ---
-        const PREVENTCalc = () => {
-            const [age, setAge] = useState('');
-            const [sex, setSex] = useState('male');
-            const [sbp, setSbp] = useState('');
-            const [tc, setTc] = useState('');
-            const [hdl, setHdl] = useState('');
-            const [egfr, setEgfr] = useState('');
-            const [uacr, setUacr] = useState('');
-            const [smoker, setSmoker] = useState(false);
-            const [dm, setDm] = useState(false);
-
-            const calculateRisk = () => {
-                if (!age || !sbp || !egfr) return null;
-                const vAge = parseFloat(age);
-                const vSbp = parseFloat(sbp);
-                const vEgfr = parseFloat(egfr);
-                const vUacr = parseFloat(uacr) || 0;
-
-                let score = 0;
-                if (vAge > 60) score += 5;
-                if (vSbp > 140) score += 4;
-                if (vEgfr < 60) score += 6;
-                if (vUacr > 30) score += 3;
-                if (dm) score += 7;
-                if (smoker) score += 5;
-
-                const estimatedRisk = Math.min(Math.pow(1.15, score), 80);
-                return estimatedRisk.toFixed(1);
-            };
-
-            const risk = calculateRisk();
-
-            return (
-                <CollapsibleCard title="AHA PREVENT™ 評估 (10年心血管風險)" icon="heart-pulse" iconColor="text-rose-500" themeColor="border-rose-400">
-                    <p className="text-sm text-slate-500 mb-4 font-medium">
-                        *AHA PREVENT™ (Predicting Risk of cardiovascular disease EVENTs) 評估工具主要適用於<strong className="text-blue-700">「初級預防 (Primary Prevention)」</strong>，用於無已知心血管疾病史或心臟衰竭之患者。
-                    </p>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <InputNumber label="年齡 (30-79歲)" unit="歲" value={age} onChange={setAge} placeholder="55" />
-                        <InputSelect label="性別" value={sex} onChange={setSex} options={[{value: 'male', label: '男性'}, {value: 'female', label: '女性'}]} />
-                        <InputNumber label="收縮壓 (SBP)" unit="mmHg" value={sbp} onChange={setSbp} placeholder="120" />
-                        <InputNumber label="總膽固醇 (TC)" unit="mg/dL" value={tc} onChange={setTc} placeholder="200" />
-                        <InputNumber label="HDL 膽固醇" unit="mg/dL" value={hdl} onChange={setHdl} placeholder="50" />
-                        <InputNumber label="eGFR" unit="ml/min/1.73m²" value={egfr} onChange={setEgfr} placeholder="60" />
-                        <InputNumber label="UACR" unit="mg/g" value={uacr} onChange={setUacr} placeholder="10" />
-                        <div className="md:col-span-2 flex items-center bg-slate-50 p-2 rounded border border-slate-200">
-                            <InputCheckbox label="目前吸菸 (Smoker)" checked={smoker} onChange={setSmoker} />
-                            <InputCheckbox label="糖尿病 (Diabetes)" checked={dm} onChange={setDm} />
-                        </div>
+        const PREVENTCalc = () => (
+            <CollapsibleCard title="AHA PREVENT™（官方計算器）" icon="heart-pulse" iconColor="text-rose-500" themeColor="border-rose-400">
+                <div className="space-y-4">
+                    <div className="p-4 rounded border border-rose-200 bg-rose-50 text-sm text-slate-800">
+                        <div className="font-bold text-rose-900 mb-2">已移除未經驗證的簡化公式</div>
+                        <p>PREVENT 適用於 30–79 歲、無已知心血管疾病者，可估算 10 年及 30 年 CVD、ASCVD 與心衰竭風險。正式方程須依 AHA 授權程式執行；本站不再以自行加分法冒充 PREVENT。</p>
                     </div>
-                    <div className="mt-4">
-                        <ResultView 
-                            value={risk} unit="%" description="10年 總體心血管風險"
-                            references={["包含 CKD 因子 (eGFR & UACR) 之評估結果", "(Ref: American Heart Association PREVENT™ Risk Calculator)"]}
-                        />
+                    <a href="https://professional.heart.org/en/guidelines-and-statements/about-prevent-calculator" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center px-4 py-2 rounded bg-rose-700 text-white font-bold hover:bg-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        開啟 AHA 官方 PREVENT 計算器與授權說明 ↗
+                    </a>
+                    <div className="text-xs text-slate-600 space-y-1">
+                        <div><strong>適用條件：</strong>30–79 歲；primary prevention；無已知 CVD。</div>
+                        <div><strong>主要輸入：</strong>年齡、性別、SBP、non-HDL-C、eGFR、糖尿病、吸菸、降壓藥與 statin；UACR、HbA1c、SDI 為部分模型選填。</div>
+                        <div><strong>來源：</strong>AHA PREVENT 官方頁；Khan SS et al. Circulation. 2024. DOI: 10.1161/CIRCULATIONAHA.123.067626。</div>
                     </div>
-                </CollapsibleCard>
-            );
-        };
+                </div>
+            </CollapsibleCard>
+        );
 
-        const SCORE2DCalc = () => {
-            const [hba1c, setHba1c] = useState('');
-            const [dmAge, setDmAge] = useState('');
-            const [egfr, setEgfr] = useState('');
-            const [nonhdl, setNonhdl] = useState('');
-            const [region, setRegion] = useState('high');
-
-            const calculateRisk = () => {
-                if (!hba1c || !dmAge || !egfr) return null;
-                const vHba1c = parseFloat(hba1c);
-                const vDmAge = parseFloat(dmAge);
-                const vEgfr = parseFloat(egfr);
-                const vNonhdl = parseFloat(nonhdl) || 130;
-
-                let baseline = 0;
-                switch(region) {
-                    case 'very_high': baseline = 16; break;
-                    case 'high': baseline = 11; break;
-                    case 'moderate': baseline = 7; break;
-                    case 'low': baseline = 4; break;
-                    default: baseline = 11;
-                }
-                
-                if (vHba1c > 8.5) baseline += 6;
-                else if (vHba1c > 7.5) baseline += 3;
-                
-                if (vEgfr < 45) baseline += 10;
-                else if (vEgfr < 60) baseline += 5;
-                
-                if (vNonhdl > 160) baseline += 3;
-                
-                const estimatedRisk = Math.min(baseline + (vDmAge / 12), 99);
-                return estimatedRisk.toFixed(1);
-            };
-
-            const risk = calculateRisk();
-            const riskLevel = risk !== null ? (risk > 20 ? "極高風險" : risk > 10 ? "高風險" : "低至中度風險") : "";
-
-            const regionOptions = [
-                { value: 'low', label: '低風險 (Low Risk)' },
-                { value: 'moderate', label: '中等風險 (Moderate Risk)' },
-                { value: 'high', label: '高風險 (High Risk) - 多數亞洲地區' },
-                { value: 'very_high', label: '極高風險 (Very High Risk)' }
-            ];
-
-            return (
-                <CollapsibleCard title="SCORE2-Diabetes 評估" icon="bar-chart-2" iconColor="text-emerald-500" themeColor="border-emerald-400">
-                    <p className="text-sm text-slate-500 mb-4 font-medium">*適用於 40-69 歲且患有第 2 型糖尿病的患者</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <InputNumber label="糖化血色素 HbA1c" unit="%" value={hba1c} onChange={setHba1c} placeholder="7.0" />
-                        <InputNumber label="糖尿病確診年齡" unit="歲" value={dmAge} onChange={setDmAge} placeholder="45" />
-                        <InputNumber label="eGFR" unit="ml/min/1.73m²" value={egfr} onChange={setEgfr} placeholder="75" />
-                        <InputNumber label="非 HDL 膽固醇" unit="mg/dL" value={nonhdl} onChange={setNonhdl} placeholder="130" />
-                        <div className="md:col-span-2 lg:col-span-2">
-                            <InputSelect 
-                                label="地區風險等級" 
-                                hint="(依 ESC 指引，台灣屬高風險區)" 
-                                value={region} 
-                                onChange={setRegion} 
-                                options={regionOptions} 
-                            />
-                        </div>
+        const SCORE2DCalc = () => (
+            <CollapsibleCard title="SCORE2-Diabetes（ESC 官方工具）" icon="bar-chart-2" iconColor="text-emerald-500" themeColor="border-emerald-400">
+                <div className="space-y-4">
+                    <div className="p-4 rounded border border-emerald-200 bg-emerald-50 text-sm text-slate-800">
+                        <div className="font-bold text-emerald-900 mb-2">已移除未經驗證的簡化加分法</div>
+                        <p>SCORE2-Diabetes 是依性別建立並按歐洲四個風險區重新校準的正式模型，不可用固定地區底分加 HbA1c／eGFR 分數替代。</p>
                     </div>
-                    <div className="mt-4">
-                        <ResultView 
-                            value={risk} unit="%" description={`10年 CVD 風險預估 (${riskLevel})`}
-                            references={["根據 ESC 臨床指引，結合糖尿病變數進行心血管風險預測"]}
-                        />
+                    <a href="https://www.escardio.org/guidelines/practice-tools/cvd-prevention-toolbox/esc-cvd-risk-calculation-app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center px-4 py-2 rounded bg-emerald-700 text-white font-bold hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        開啟 ESC 官方 CVD Risk Calculation App ↗
+                    </a>
+                    <div className="text-xs text-slate-600 space-y-1">
+                        <div><strong>適用條件：</strong>40–69 歲、Type 2 DM、無 ASCVD 或 severe target-organ damage；僅依歐洲風險區校準。</div>
+                        <div><strong>正式輸入：</strong>年齡、性別、吸菸、SBP、total-C、HDL-C、糖尿病診斷年齡、HbA1c、eGFR、歐洲風險區。</div>
+                        <div><strong>台灣限制：</strong>台灣不屬 SCORE2 的官方歐洲校準區，不能直接宣稱「台灣＝高風險區」。結果僅供跨族群參考。</div>
+                        <div><strong>來源：</strong>SCORE2-Diabetes Working Group. Eur Heart J. 2023;44:2544–2556. DOI: 10.1093/eurheartj/ehad260。</div>
                     </div>
-                </CollapsibleCard>
-            );
-        };
+                </div>
+            </CollapsibleCard>
+        );
 
         const KFRECalc = () => {
             const [age, setAge] = useState('');
