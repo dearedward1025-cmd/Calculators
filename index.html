@@ -794,34 +794,56 @@
  ]
 },
                 {
-                    title: "原發性膜性腎病變 (Primary Membranous Nephropathy)",
-                    year: "KDIGO 2021",
-                    themeColor: "border-teal-500",
-                    treatment: [
-                        <span key="1">Modified Ponticelli Regimen (6 個月療程)：<br/>• 月份 1, 3, 5：<span className="highlight-dose">第 1-3 天 IV Methylprednisolone 1g/day</span>；<span className="highlight-dose">第 4-30 天口服 Prednisolone 0.5 mg/kg/day</span>。<br/>• 月份 2, 4, 6：<span className="highlight-dose">口服 Cyclophosphamide 2.0 mg/kg/day</span>。</span>,
-                        <span key="2">CNI 治療 (中風險或不想用 CYC 者)：<br/>• <span className="highlight-dose">Tacrolimus 起始 0.05-0.075 mg/kg/day</span> (目標 3-8 ng/mL)；<br/>• 或 <span className="highlight-dose">Cyclosporine 3.5-5 mg/kg/day</span> (目標 125-175 ng/mL)。建議至少治療 12-24 個月。</span>,
-                        <span key="3">生物製劑：Rituximab (1g x2 劑) 針對高進展風險患者。</span>
-                    ],
-                    monitoring: [
-                        <span key="m1">關鍵指標：<span className="highlight-dose">Anti-PLA2R 抗體效價</span>，抗體清除常早於臨床緩解 3-6 個月發生。</span>,
-                        <span key="m2">CNI 使用者須密切追蹤血清肌酸酐，若上升超過基準 30% 須減量。</span>,
-                        <span key="m3">監測血清蛋白 (Albumin) 回升狀況。</span>
-                    ]
-                },
-                {
-                    title: "微小病變疾病 (MCD) / 局部節段性硬化症 (FSGS)",
-                    year: "KDIGO 2021",
-                    themeColor: "border-amber-500",
-                    treatment: [
-                        <span key="1">MCD 首選：高劑量 <span className="highlight-dose">Prednisolone 1 mg/kg/day</span> (最大 80 mg)，給藥 8-16 週，緩解後在 6 個月內緩慢減量。</span>,
-                        <span key="2">類固醇依賴/頻繁復發 (MCD)：<br/>• <span className="highlight-dose">Cyclophosphamide 2-2.5 mg/kg/day</span> 給藥 8-12 週。<br/>• 或 <span className="highlight-dose">Rituximab</span>。</span>,
-                        <span key="3">類固醇抗拒型 (FSGS)：起始 <span className="highlight-dose">CNI 治療至少 6 個月</span>。<br/>• <span className="highlight-dose">Tacrolimus 0.05-0.1 mg/kg/day</span> (目標 5-7 ng/mL)；<br/>• <span className="highlight-dose">Cyclosporine 3-5 mg/kg/day</span> (目標 100-150 ng/mL)。</span>
-                    ],
-                    monitoring: [
-                        <span key="m1">MCD 預期可達完全緩解；FSGS 目標為達成部分或完全緩解以保存腎功能。</span>,
-                        <span key="m2">長期 CNI 使用須監測代謝併發症 (高血糖、高血壓)。</span>
-                    ]
-                }
+ title:"原發性膜性腎病變 (Primary MN)", year:"KDIGO 2021", themeColor:"border-teal-500",
+ treatment:[
+  <span key="1"><strong>診斷與次發原因：</strong>nephrotic syndrome且血清 anti-PLA2R陽性時可不靠切片確診，但病程非典型、eGFR快速下降、血清學異常、免疫治療無反應或抗體消失後仍持續NS時應考慮切片。所有患者評估感染、自體免疫疾病、惡性腫瘤、NSAID及lipoic acid等次發原因。</span>,
+  <span key="2"><strong>所有風險層：</strong>限鈉、利尿、ACEi/ARB、血壓與血脂控制；依serum albumin與出血風險評估VTE／ATE prophylaxis。多數穩定患者可先觀察最多約6個月，但腎功能惡化、極高蛋白尿／PLA2R或嚴重NS應提早處理。</span>,
+  <span key="3"><strong>低風險：</strong>eGFR正常，proteinuria &lt;3.5 g/day且albumin &gt;30 g/L；或6個月支持治療後proteinuria下降&gt;50%且eGFR正常 → supportive care＋觀察，不常規免疫抑制。</span>,
+  <span key="4"><strong>中風險：</strong>eGFR正常、proteinuria &gt;3.5 g/day且6個月未下降&gt;50%，但無高風險條件 → 觀察、rituximab，或CNI＋glucocorticoid，依症狀與趨勢共同決策。</span>,
+  <span key="5"><strong>高風險：</strong>eGFR &lt;60及／或proteinuria &gt;8 g/day持續&gt;6個月；或持續proteinuria &gt;3.5 g/day加albumin &lt;25 g/L、較高anti-PLA2R或其他高風險marker → rituximab、CYC＋glucocorticoid，或CNI＋rituximab。</span>,
+  <span key="6"><strong>極高風險：</strong>危及生命的nephrotic syndrome或無其他解釋的快速腎功能惡化 → cyclophosphamide＋glucocorticoid。</span>,
+  <span key="7"><strong>常用regimen：</strong>RTX 1 g IV於day 1與15（或375 mg/m² weekly ×1–4，依protocol）；modified Ponticelli共6個月；TAC 0.05–0.075 mg/kg/day或CsA 3.5–5 mg/kg/day，CNI通常至少6–12個月並緩慢減量，避免突然停藥復發。</span>
+ ],
+ monitoring:[
+  <span key="m1"><strong>固定追蹤：</strong>proteinuria、albumin、Cr/eGFR、血壓、體重／水腫與血栓／感染症狀；風險不是單一數值，須看連續趨勢。</span>,
+  <span key="m2"><strong>Anti-PLA2R：</strong>基線及治療後每3–6個月（基線高者採較短間隔）。免疫學緩解通常早於臨床緩解數月；抗體消失時通常不追加治療，等待蛋白尿改善。</span>,
+  <span key="m3"><strong>CNI：</strong>開始後追蹤trough、Cr/eGFR、K、Mg、血壓與血糖；若Cr較基線上升&gt;30%，先減量並排除其他原因，未恢復則停藥。</span>,
+  <span key="m4"><strong>CYC／RTX：</strong>CYC監測CBC、感染、膀胱與生育毒性及累積量；RTX治療前HBV與IgG，之後感染與IgG。依整體免疫抑制安排PJP prophylaxis。</span>,
+  <span key="m5">殘餘蛋白尿本身不等於活動性MN；若anti-PLA2R已消失或albumin正常仍有蛋白尿，評估慢性損傷或secondary FSGS，避免盲目加強免疫治療。</span>
+ ]
+},
+{
+ title:"成人微小病變疾病 (MCD)", year:"KDIGO 2021", themeColor:"border-amber-500",
+ treatment:[
+  <span key="1"><strong>確認診斷：</strong>成人MCD需腎切片。初發且無相對禁忌者首選高劑量oral glucocorticoid。</span>,
+  <span key="2"><strong>初始劑量：</strong>Prednisone／prednisolone <span className="highlight-dose">1 mg/kg/day（max 80 mg）</span>，或2 mg/kg alternate day（max 120 mg）。高劑量最多16週；若較早完全緩解，於完全緩解後2週開始taper，總glucocorticoid exposure最長約24週。</span>,
+  <span key="3"><strong>steroid相對禁忌／不耐：</strong>可選cyclophosphamide、CNI，或MMF／MPA＋reduced-dose glucocorticoid；rituximab可依個案與可近性考慮。</span>,
+  <span key="4"><strong>不頻繁復發：</strong>可用較短、較低暴露的初發steroid方式再誘導。Frequently relapsing／steroid-dependent MCD應先以steroid誘導緩解，再選CYC、RTX、CNI或MMF／MPA以延長緩解並減少steroid。</span>,
+  <span key="5"><strong>glucocorticoid refractory：</strong>重新確認adherence與診斷，必要時repeat biopsy，並依steroid-resistant primary FSGS路徑處理。</span>
+ ],
+ monitoring:[
+  <span key="m1"><strong>療效：</strong>居家尿蛋白／UPCR、體重、水腫、albumin與Cr/eGFR；記錄complete remission日期，於其後2週啟動taper。復發時確認感染、NSAID等誘因。</span>,
+  <span key="m2"><strong>Steroid：</strong>血壓、血糖、體重、感染、精神／睡眠、眼睛及骨骼風險；依預期劑量與療程做PJP、胃部與骨骼保護。</span>,
+  <span key="m3"><strong>CYC：</strong>CBC與感染、肝功能、尿液／膀胱毒性、生育與累積劑量；<strong>CNI：</strong>Cr/eGFR、K、Mg、血壓、血糖及trough；<strong>RTX：</strong>HBV、IgG、感染與infusion reaction。</span>,
+  <span key="m4">高劑量16週仍未緩解，或蛋白尿完全無下降且毒性增加時，不應機械性繼續高劑量；重新評估FSGS、次發原因與替代治療。</span>
+ ]
+},
+{
+ title:"成人局部節段性腎小球硬化症 (FSGS)", year:"KDIGO 2021", themeColor:"border-orange-500",
+ treatment:[
+  <span key="1"><strong>先分類，不以lesion直接治療：</strong>Primary、genetic、secondary與FSGS-UC。Likely primary FSGS需nephrotic syndrome（proteinuria &gt;3.5 g/day＋albumin &lt;30 g/L）且常見diffuse foot-process effacement，並排除次發／遺傳原因。</span>,
+  <span key="2"><strong>沒有nephrotic syndrome：</strong>即使proteinuria達nephrotic range但albumin &gt;30 g/L，也先找病毒、藥物、肥胖／hyperfiltration、reduced nephron mass等次發原因並考慮genetic testing；secondary、genetic或FSGS-UC不使用免疫抑制，採supportive therapy。</span>,
+  <span key="3"><strong>Primary FSGS第一線：</strong>Prednisone／prednisolone <span className="highlight-dose">1 mg/kg/day（max 80 mg）</span>或2 mg/kg alternate day（max 120 mg），至完全緩解或可耐受的最長16週。若蛋白尿毫無下降且毒性明顯，無須勉強撐滿16週。</span>,
+  <span key="4"><strong>Steroid禁忌／不耐：</strong>可將CNI作為primary FSGS替代第一線。<strong>Steroid-resistant primary FSGS：</strong>TAC 0.05–0.1 mg/kg/day或CsA 3–5 mg/kg/day，至少治療6個月才判定CNI-resistant；有反應者至少持續12個月並緩慢減量。</span>,
+  <span key="5"><strong>CNI-resistant／不耐：</strong>轉介GN專科中心，考慮repeat biopsy、genetic testing、臨床試驗或個別替代治療。既往steroid-sensitive FSGS復發可依成人relapsing MCD方式處理。</span>
+ ],
+ monitoring:[
+  <span key="m1"><strong>疾病：</strong>UPCR／24小時蛋白、albumin、Cr/eGFR、血壓、體重／水腫與thrombotic risk；看蛋白尿是否持續下降，以complete／partial remission及eGFR preservation判定效益。</span>,
+  <span key="m2"><strong>診斷再評估：</strong>無反應、家族史、syndromic features、早發、移植評估或病程非典型時考慮genetic counseling/testing；結果可避免無效免疫抑制並協助評估移植復發。</span>,
+  <span key="m3"><strong>CNI：</strong>開始與調整後監測trough、Cr/eGFR、K、Mg、血壓與血糖；Cr上升&gt;30%先減量並排除其他原因，未恢復則停用。緩解後避免突然停藥。</span>,
+  <span key="m4"><strong>Steroid：</strong>感染、血糖、血壓、體重、眼睛、精神與骨骼毒性；若接近16週無任何蛋白尿改善，標記為steroid-resistant並改走CNI／重新診斷流程。</span>
+ ]
+}
             ];
 
             return (
