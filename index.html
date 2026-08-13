@@ -665,98 +665,20 @@
 
         // GN Dosage Calculator Component
         const GNDosageCalc = () => {
-            const [weight, setWeight] = useState('');
-            const [height, setHeight] = useState('');
-
-            const calculate = () => {
-                if (!weight || parseFloat(weight) <= 0) return null;
-                const w = parseFloat(weight);
-                const h = parseFloat(height) || 0;
-                
-                // BSA Formula (Mosteller): sqrt( (h*w)/3600 )
-                const bsa = h > 0 ? Math.sqrt((h * w) / 3600) : null;
-                
-                return {
-                    bsa: bsa ? bsa.toFixed(2) : "---",
-                    predLow: (w * 0.5).toFixed(1),
-                    predHigh: (w * 1.0).toFixed(1),
-                    tacLow: (w * 0.05).toFixed(2),
-                    tacHigh: (w * 0.1).toFixed(2),
-                    tacBIDLow: (w * 0.05 / 2).toFixed(2),
-                    tacBIDHigh: (w * 0.1 / 2).toFixed(2),
-                    csaLow: (w * 3).toFixed(1),
-                    csaHigh: (w * 5).toFixed(1),
-                    csaBIDLow: (w * 3 / 2).toFixed(1),
-                    csaBIDHigh: (w * 5 / 2).toFixed(1),
-                    cycOral: (w * 2).toFixed(1),
-                    cycIV: (w * 15).toFixed(0),
-                    rtx: bsa ? (bsa * 375).toFixed(0) : null
-                };
-            };
-
-            const res = calculate();
-
+            const [weight,setWeight]=useState('');
+            const [height,setHeight]=useState('');
+            const w=Number(weight), h=Number(height);
+            const bsa=(Number.isFinite(w)&&w>0&&Number.isFinite(h)&&h>0)?Math.sqrt(h*w/3600).toFixed(2):null;
             return (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 shadow-sm">
-                    <h3 className="text-blue-900 font-bold flex items-center gap-2 mb-3">
-                        <i data-lucide="calculator" className="w-5 h-5"></i>
-                        GN 藥物劑量與 Rituximab 計算機
-                    </h3>
-                    <div className="flex flex-wrap gap-4 mb-4">
-                        <div className="w-32">
-                            <InputNumber label="身高" unit="cm" value={height} onChange={setHeight} placeholder="170" />
-                        </div>
-                        <div className="w-32">
-                            <InputNumber label="體重" unit="kg" value={weight} onChange={setWeight} placeholder="60" />
-                        </div>
-                        {res && (
-                            <div className="flex items-end pb-3">
-                                <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded border border-blue-200">
-                                    BSA: {res.bsa} m² (Mosteller 公式)
-                                </span>
-                            </div>
-                        )}
+                <div className="bg-amber-50 border border-amber-300 rounded-lg p-4 mb-4 shadow-sm">
+                    <h3 className="text-amber-950 font-bold mb-3">GN 免疫抑制處方安全入口</h3>
+                    <p className="text-sm text-slate-800 mb-3">已移除只依體重自動產生 tacrolimus、cyclosporine、rituximab、steroid 與 cyclophosphamide 處方的功能。這些藥物的 regimen、上限、間隔及腎功能／年齡／血球調整會因疾病與 protocol 不同，不能由體重單獨決定。</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-md">
+                        <InputNumber label="身高" unit="cm" value={height} onChange={setHeight} placeholder="170"/>
+                        <InputNumber label="體重" unit="kg" value={weight} onChange={setWeight} placeholder="60"/>
                     </div>
-                    {res && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-3 animate-fade-in">
-                            {/* CNI Group: Tacrolimus */}
-                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase">CNI (Tacrolimus) | 0.05-0.1 mg/kg/d</p>
-                                <p className="text-sm font-semibold text-blue-800">全日：{res.tacLow}-{res.tacHigh} mg</p>
-                                <p className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block mt-1">➔ BID: {res.tacBIDLow}-{res.tacBIDHigh} mg</p>
-                            </div>
-                            {/* CNI Group: Cyclosporine */}
-                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase">CNI (Cyclosporine A) | 3-5 mg/kg/d</p>
-                                <p className="text-sm font-semibold text-blue-800">全日：{res.csaLow}-{res.csaHigh} mg</p>
-                                <p className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block mt-1">➔ BID: {res.csaBIDLow}-{res.csaBIDHigh} mg</p>
-                            </div>
-                            {/* Rituximab */}
-                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase">Rituximab (RTX) | 375 mg/m² x BSA</p>
-                                <p className="text-sm font-semibold text-rose-700">劑量：{res.rtx ? res.rtx + " mg" : "需輸入身高"}</p>
-                            </div>
-                            {/* Prednisolone */}
-                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase">Prednisolone | 0.5-1.0 mg/kg/d</p>
-                                <p className="text-sm font-semibold text-blue-800">全日：{res.predLow}-{res.predHigh} mg</p>
-                            </div>
-                            {/* Cyclophosphamide */}
-                            <div className="bg-white p-3 rounded border border-blue-100 shadow-sm lg:col-span-2">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase">Cyclophosphamide (CYC)</p>
-                                <div className="flex flex-wrap gap-4 mt-1">
-                                    <div>
-                                        <p className="text-sm font-semibold text-indigo-800">口服：{res.cycOral} mg/day</p>
-                                        <p className="text-[9px] text-slate-400">公式：2.0 mg/kg/d | 用於 MN</p>
-                                    </div>
-                                    <div className="border-l pl-4">
-                                        <p className="text-sm font-semibold text-indigo-800">IV：{res.cycIV} mg (Pulse)</p>
-                                        <p className="text-[9px] text-slate-400">公式：15 mg/kg | 用於 LN/ANCA</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                    <div className="text-sm font-bold text-amber-900">Mosteller BSA：{bsa ? bsa+" m²" : "請輸入有效身高與體重"}</div>
+                    <div className="mt-3 text-xs text-slate-700">開立前至少確認：疾病／病理型、治療目標、年齡、eGFR、CBC、肝功能、感染篩檢、疫苗與生育風險，並依最新版 KDIGO 及院內 protocol 核對。本站不直接輸出處方。</div>
                 </div>
             );
         };
